@@ -17,19 +17,20 @@ from src.common import TABLES, plot_style, save_figure, save_table  # noqa: E402
 d = pd.read_csv(TABLES / "baseline_metrics.csv")
 d = d[d.rule == "recall90"]
 single = ~d.train.str.contains(r"\+")
-kinds = {"trong mạng": single & ~d.cross & (d["eval"] == "test"),
-         "trong mạng, test chưa thấy": single & ~d.cross & (d["eval"] == "test_unseen"),
-         "chéo mạng (1 → 1)": single & d.cross,
-         "train 2 → test 1": ~single}
+# in = trong mạng; in_unseen = trong mạng, phần test chưa thấy ở train; cross = chéo mạng 1 → 1; loo = train 2 → test 1
+kinds = {"in": single & ~d.cross & (d["eval"] == "test"),
+         "in_unseen": single & ~d.cross & (d["eval"] == "test_unseen"),
+         "cross": single & d.cross,
+         "loo": ~single}
 rows = []
 for m, g in d.groupby("model", sort=False):
     r = {"model": m}
     for k, mask in kinds.items():
         x = g[mask[g.index]]
-        r[f"{k}: macro_f1"], r[f"{k}: recall"] = x.macro_f1.mean(), x.recall.mean()
-    r["giảm macro_f1 (trong → chéo)"] = r["trong mạng: macro_f1"] - r["chéo mạng (1 → 1): macro_f1"]
+        r[f"{k}_f1"], r[f"{k}_recall"] = x.macro_f1.mean(), x.recall.mean()
+    r["drop_f1"] = r["in_f1"] - r["cross_f1"]  # mức giảm macro-F1 khi chuyển mạng
     rows.append(r)
-summ = pd.DataFrame(rows).sort_values("chéo mạng (1 → 1): macro_f1", ascending=False)
+summ = pd.DataFrame(rows).sort_values("cross_f1", ascending=False)
 save_table(summ, "baseline_summary")
 print(summ.round(3).to_string(index=False))
 
