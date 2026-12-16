@@ -1,0 +1,4 @@
+dataset,file,bytes,sha1_ok,rows,cols,attacks,attack_rate,nulls,label_attack_mismatch,n_attack_types
+NF-UNSW-NB15-v2,unsw/NF-UNSW-NB15-v2.csv,441867785,True,2390275,45,95053,0.0397666,0,0,9
+NF-CSE-CIC-IDS2018-v2,cic2018/NF-CSE-CIC-IDS2018-v2.csv,3221378977,True,18893708,45,2258141,0.119518,0,0,14
+NF-ToN-IoT-v2,toniot/NF-ToN-IoT-v2.csv,2676491000,True,16940496,45,10841027,0.639947,0,0,9
