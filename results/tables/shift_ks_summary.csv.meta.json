@@ -1,0 +1,9 @@
+{
+  "file": "results/tables/shift_ks_summary.csv",
+  "script": "src/02_shift.py",
+  "args": [],
+  "seed": 42,
+  "created": "2026-12-16T23:45:30",
+  "commit": "436f143",
+  "dirty": false
+}

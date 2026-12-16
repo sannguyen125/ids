@@ -1,0 +1,9 @@
+{
+  "file": "results/tables/split_attacks.csv",
+  "script": "src/01_prepare.py",
+  "args": [],
+  "seed": 42,
+  "created": "2026-12-16T23:45:21",
+  "commit": "436f143",
+  "dirty": false
+}
