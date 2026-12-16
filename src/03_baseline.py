@@ -90,8 +90,9 @@ for src, targets in SOURCES:
     scores = {t: {} for t in targets}
     for m, (clf, grid) in MODELS.items():
         X, y = Xtr, ytr
-        if m == "KNN" and len(y) > N_KNN:  # mẫu con phân tầng theo loại tấn công
-            i, _ = train_test_split(np.arange(len(y)), train_size=N_KNN, stratify=tr[ATTACK], random_state=SEED)
+        if m == "KNN" and len(y) > N_KNN:  # mẫu con phân tầng theo loại tấn công (--quick: theo nhãn)
+            strat = ytr if args.quick else tr[ATTACK]
+            i, _ = train_test_split(np.arange(len(y)), train_size=N_KNN, stratify=strat, random_state=SEED)
             X, y = Xtr[i], ytr[i]
         (param, values), best = next(iter(grid.items())), None
         for v in values:
