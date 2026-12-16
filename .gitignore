@@ -1,0 +1,62 @@
+# --- Dữ liệu: không bao giờ đẩy lên git (6 GB, có thể tải lại từ nguồn UQ) ---
+data/raw/**
+data/processed/**
+# ...nhưng giữ lại các tệp mô tả nhỏ để biết nguồn và kiểm tra checksum
+!data/raw/
+!data/raw/SHA1SUMS
+!data/raw/NetFlow_v2_Features.csv
+*.parquet
+*.feather
+*.npy
+*.npz
+*.h5
+*.hdf5
+
+# --- Mô hình đã huấn luyện ---
+models/
+*.pt
+*.pth
+*.ckpt
+*.joblib
+*.pkl
+*.pickle
+*.ubj
+*.onnx
+
+# --- Log và tệp tạm ---
+logs/
+*.log
+nohup.out
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+catboost_info/
+
+# --- Môi trường ---
+.venv/
+venv/
+
+# --- Bí mật ---
+.env
+.env.*
+*.pem
+*.key
+.kaggle/
+kaggle.json
+credentials*.json
+.git-credentials
+.claude/settings.local.json
+
+# --- Hệ điều hành / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Tài liệu môn học (bản quyền của giảng viên, không đẩy lên repo công khai) ---
+slides/
+
+# --- Báo cáo nháp lớn ---
+report/*.pdf
+~$*.docx

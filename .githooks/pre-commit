@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Chặn commit dữ liệu, mô hình, tệp lớn và tệp bí mật.
+# Bật một lần sau khi clone:  git config core.hooksPath .githooks
+set -euo pipefail
+
+MAX_BYTES=$((5 * 1024 * 1024))   # 5 MB
+bad=0
+
+while IFS= read -r -d '' f; do
+  # Kích thước của bản đã stage (không phải bản trên đĩa)
+  size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+  reason=""
+  case "$f" in
+    data/raw/SHA1SUMS|data/raw/NetFlow_v2_Features.csv) ;;           # tệp mô tả nhỏ, được phép
+    data/raw/*|data/processed/*) reason="dữ liệu (data/raw, data/processed)" ;;
+    *.parquet|*.feather|*.npy|*.npz|*.h5|*.hdf5) reason="tệp dữ liệu nhị phân" ;;
+    *.pt|*.pth|*.ckpt|*.joblib|*.pkl|*.pickle|*.ubj|*.onnx|models/*) reason="tệp mô hình" ;;
+    .env|.env.*|*.pem|*.key|kaggle.json|*credentials*|.git-credentials) reason="có thể chứa bí mật" ;;
+  esac
+  if [[ -z "$reason" && "$size" -gt "$MAX_BYTES" ]]; then
+    reason="lớn hơn 5 MB ($((size / 1024 / 1024)) MB)"
+  fi
+  if [[ -n "$reason" ]]; then
+    echo "  ✗ $f — $reason" >&2
+    bad=1
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+
+if [[ "$bad" -eq 1 ]]; then
+  echo "pre-commit: đã chặn commit. Bỏ các tệp trên khỏi stage (git restore --staged <tệp>)." >&2
+  exit 1
+fi

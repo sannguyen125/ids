@@ -1,0 +1,22 @@
+# Môi trường dự án IDS chéo mạng (Python 3.11, cài bằng uv)
+# Dữ liệu & tính toán
+numpy==2.4.6
+pandas==3.1.2
+pyarrow==26.0.1  # đọc/ghi Parquet nhanh, tiết kiệm RAM
+polars==2.2.0  # đọc CSV lớn theo luồng (streaming) để lấy mẫu con
+scipy==1.17.1  # kiểm định KS
+# Mô hình đã học
+scikit-learn==1.9.1
+xgboost==3.2.0  # có hỗ trợ GPU (device="cuda")
+lightgbm==4.7.0
+# Mô hình mở rộng / domain adaptation
+torch==2.15.0  # MLP, DANN trên GPU
+# Phân tích lỗi & hình
+shap==0.51.0
+matplotlib==3.11.2
+seaborn==0.13.2
+# Báo cáo
+python-docx==1.2.0
+# Tiện ích
+tqdm==4.70.2
+joblib==1.6.0
