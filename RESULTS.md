@@ -75,3 +75,55 @@ Tỉ lệ tấn công rất khác nhau (≈4% / 12% / 64%) → có lệch nhãn.
 - CIC18 → ToN: 33% dòng ToN trùng y hệt một dòng train CIC18, nhưng 43% trong số đó **khác nhãn**
   (vd ToN `Benign` = CIC18 `Infilteration`, ToN `scanning` = CIC18 `Benign`) → hai bộ gán nhãn không nhất quán
   (lệch khái niệm), mô hình nào cũng sẽ sai ở các dòng này.
+
+## 4. Mô hình cơ sở: trong mạng và chéo mạng
+
+Ngưỡng chính (recall ≥ 0.90 trên val nguồn). Trung bình: trong mạng 3 cặp, chéo mạng 6 cặp, train 2 → test 1 3 cặp.
+Cột: `in` trong mạng, `in_unseen` phần test chưa thấy ở train, `cross` chéo mạng 1 → 1, `loo` train 2 → test 1;
+`_f1` = macro-F1, `drop_f1` = in − cross. CI bootstrap 95% (B=2000) cho từng cặp: [`baseline_metrics.csv`](results/tables/baseline_metrics.csv).
+
+<!-- table: results/tables/baseline_summary.csv dec=3 -->
+*Nguồn: [`results/tables/baseline_summary.csv`](results/tables/baseline_summary.csv) · script `src/03b_baseline_report.py` · commit `1aad1bf`*
+
+| model | in_f1 | in_recall | in_unseen_f1 | in_unseen_recall | cross_f1 | cross_recall | loo_f1 | loo_recall | drop_f1 |
+|---|---|---|---|---|---|---|---|---|---|
+| KNN | 0.961 | 0.921 | 0.888 | 0.828 | 0.446 | 0.241 | 0.527 | 0.362 | 0.515 |
+| XGB | 0.957 | 0.899 | 0.881 | 0.805 | 0.422 | 0.030 | 0.399 | 0.013 | 0.535 |
+| RF | 0.963 | 0.909 | 0.925 | 0.858 | 0.405 | 0.000 | 0.400 | 0.001 | 0.558 |
+| LR | 0.931 | 0.898 | 0.896 | 0.890 | 0.388 | 0.450 | 0.357 | 0.561 | 0.543 |
+| SVM | 0.928 | 0.896 | 0.889 | 0.885 | 0.383 | 0.462 | 0.354 | 0.573 | 0.545 |
+| NB | 0.680 | 0.906 | 0.712 | 0.882 | 0.263 | 0.742 | 0.363 | 0.553 | 0.417 |
+<!-- /table -->
+
+- Mọi mô hình giảm mạnh khi chuyển mạng: macro-F1 0.93–0.96 → 0.26–0.45 ([ma trận](results/figures/baseline_matrix.png)).
+- **Mô hình mạnh nhất trong mạng (RF, XGB) gần như không bắt được tấn công ở mạng khác** (recall 0.00–0.03):
+  ngưỡng chọn trên val nguồn rất cao (≈ 0.9–0.999), điểm ở mạng đích không vượt được. LR/SVM giữ recall ≈ 0.45.
+- macro-F1 ≈ 0.49 khi test UNSW = đoán tất cả là bình thường (UNSW chỉ 4% tấn công).
+- Train 2 mạng không giúp mô hình cây; chỉ KNN và LR/SVM/NB (khi test ToN) cải thiện.
+- Phần test chưa thấy ở train: macro-F1 trong mạng giảm 0.04–0.08 (trừ NB) → điểm trong mạng có bị thổi phồng do dòng trùng, nhưng mức giảm chính vẫn do chuyển mạng.
+
+## 5. Phân tích lỗi
+
+- Theo nhóm tấn công ([hình](results/figures/errors_by_group.png), XGB): khi chuyển mạng, gần như mọi nhóm, kể cả nhóm
+  có ở cả hai mạng (DoS, DDoS, Web, Backdoor/Bot), đều bị bỏ sót. Ngoại lệ: ToN → CIC18 bắt được 44% DoS.
+- Ma trận nhầm lẫn: [`errors_confusion.csv`](results/tables/errors_confusion.csv). Lỗi chủ yếu là **bỏ sót tấn công** (FN),
+  báo nhầm (FP) thấp.
+- Lỗi do nhãn mâu thuẫn giữa hai bộ (dòng giống hệt train nguồn nhưng khác nhãn), XGB:
+
+<!-- table: results/tables/errors_conflict.csv pct=share_of_errors dec=3 -->
+*Nguồn: [`results/tables/errors_conflict.csv`](results/tables/errors_conflict.csv) · script `src/04_errors.py` · commit `14eee40`*
+
+| train | target | errors | conflict_rows | errors_from_conflict | share_of_errors |
+|---|---|---|---|---|---|
+| UNSW | CIC18 | 20 311 | 1 | 1 | 0.00% |
+| UNSW | ToN | 96 887 | 0 | 0 | 0.00% |
+| CIC18 | UNSW | 6 424 | 0 | 0 | 0.00% |
+| CIC18 | ToN | 96 642 | 21 136 | 8 140 | 8.42% |
+| ToN | UNSW | 16 414 | 0 | 0 | 0.00% |
+| ToN | CIC18 | 19 518 | 283 | 263 | 1.35% |
+<!-- /table -->
+
+  → Mâu thuẫn nhãn chỉ giải thích 8% lỗi CIC18 → ToN; phần lớn lỗi do lệch phân phối đặc trưng.
+- SHAP ([hình](results/figures/errors_shap.png)): XGB train UNSW dựa gần như hoàn toàn vào **MIN_TTL** (đường tắt:
+  TTL phụ thuộc hệ điều hành và số chặng mạng, không phải hành vi tấn công); CIC18 dựa vào DURATION_IN, MAX_TTL, port;
+  ToN dựa vào SRC_TO_DST_SECOND_BYTES, L7_PROTO, port. Các đặc trưng này lại lệch mạnh giữa mạng (mục 3).
