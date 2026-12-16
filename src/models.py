@@ -34,5 +34,8 @@ def pipe(clf):
 
 
 def score(p, X):
-    """Điểm "tấn công": xác suất lớp 1, riêng SVM dùng khoảng cách tới siêu phẳng."""
-    return p.predict_proba(X)[:, 1] if hasattr(p, "predict_proba") else p.decision_function(X)
+    """Điểm "tấn công": xác suất lớp 1, riêng SVM dùng khoảng cách tới siêu phẳng.
+    Làm tròn 9 chữ số: RF cộng xác suất các cây song song theo thứ tự không cố định → lệch ở chữ số thứ 16,
+    đủ làm đổi dự đoán của dòng có điểm đúng bằng ngưỡng (thấy khi chạy lại 17/12)."""
+    s = p.predict_proba(X)[:, 1] if hasattr(p, "predict_proba") else p.decision_function(X)
+    return np.round(s, 9)
