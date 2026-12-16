@@ -52,10 +52,15 @@ save_table(ks, "shift_ks")
 save_table(summ, "shift_ks_summary")
 print(summ.to_string(index=False))
 
-# 2) Trùng vector đặc trưng giữa mạng nguồn (train) và mạng đích (val)
-ov = [dict(source=SHORT[s], target=SHORT[t],
-           seen_in_source_train=va[t]["fhash"].is_in(tr[s]["fhash"].unique().implode()).mean())
-      for s, t in permutations(nets, 2)]
+# 2) Trùng vector đặc trưng giữa mạng nguồn (train) và mạng đích (val), và nhãn có khớp không.
+#    Trong mỗi mạng, cùng vector luôn cùng nhãn (đã kiểm tra) nên lấy một nhãn mỗi fhash.
+ov = []
+for s, t in permutations(nets, 2):
+    src = tr[s].select("fhash", pl.col(LABEL).alias("src_label")).unique("fhash")
+    m = va[t].select("fhash", LABEL).join(src, on="fhash", how="left")
+    seen = m.filter(pl.col("src_label").is_not_null())
+    ov.append(dict(source=SHORT[s], target=SHORT[t], seen_in_source_train=seen.height / m.height,
+                   label_conflict_among_seen=(seen[LABEL] != seen["src_label"]).mean() if seen.height else None))
 save_table(pd.DataFrame(ov), "shift_overlap")
 print(pd.DataFrame(ov).to_string(index=False))
 
