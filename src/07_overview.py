@@ -28,7 +28,8 @@ d = d[d.rule == "recall90"]
 
 BASES = {"LR", "XGB", "MLP"}  # mốc của mỗi cách = phần trước dấu "+"
 d["ref"] = d.method.str.split("+").str[0].str.strip()
-d["kind"] = np.where(d.method.isin(BASES), "mốc", np.where(d.method.str.contains(" + "), "cải thiện 1–4", "thích nghi miền"))
+d["kind"] = np.where(d.method.isin(BASES), "mốc", np.where(d.method.str.contains(" + ", regex=False),
+                                                          "cải thiện 1–4", "thích nghi miền"))
 order = list(dict.fromkeys(["LR", "XGB", "MLP", *d.method]))
 
 rows = []
