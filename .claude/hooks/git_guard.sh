@@ -23,7 +23,10 @@ fi
 if grep -Eq '(^|[;&|(]|[[:space:]])git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$)' <<<"$cmd"; then
   msgs=()
   staged=$(git -C "$proj" diff --cached --name-only 2>/dev/null)
-  if ! grep -qx 'STATUS.md' <<<"$staged" && ! grep -Eq 'commit[^|;&]*[[:space:]]-[a-zA-Z]*a' <<<"$cmd"; then
+  # Bỏ qua nếu: đã stage, hoặc cùng lệnh có `git add ... STATUS.md` / `git add -A|.`, hoặc `git commit -a`
+  if ! grep -qx 'STATUS.md' <<<"$staged" \
+     && ! grep -Eq 'git[[:space:]]+add[^|;&]*([[:space:]]STATUS\.md|[[:space:]]-A|--all|[[:space:]]\.([[:space:]]|$))' <<<"$cmd" \
+     && ! grep -Eq 'commit[^|;&]*[[:space:]]-[a-zA-Z]*a' <<<"$cmd"; then
     msgs+=("STATUS.md chưa được stage trong commit này. Nếu vừa xong một bước, hãy cập nhật STATUS.md (đang làm / tiếp theo / vướng mắc) rồi git add STATUS.md.")
   fi
   if grep -qx 'RESULTS.md' <<<"$staged" && [[ -x "$proj/.venv/bin/python" ]]; then
