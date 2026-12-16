@@ -9,6 +9,7 @@ Ra:   results/tables/adapt_metrics.csv, adapt_summary.csv
   (cỡ mẫu hiệu dụng = (Σw)²/Σw²): ESS nhỏ = rất ít dòng nguồn giống đích → trọng số không đáng tin.
 - CORAL (Sun et al. 2016): biến đổi tuyến tính đặc trưng nguồn để ma trận hiệp phương sai khớp với mạng đích.
 - MLP: mạng nơ-ron 2 lớp ẩn (mốc so sánh cho DANN).
+- dom_auc: AUC phân biệt nguồn/đích (IW, CORAL: trên đặc trưng gốc; MLP, DANN: trên đặc trưng ẩn).
 - DANN (Ganin et al. 2016): MLP + nhánh phân loại miền nối qua lớp đảo gradient → phần trích đặc trưng học cách
   làm nguồn và đích không phân biệt được, trong khi vẫn phân loại đúng tấn công ở nguồn.
 """
@@ -21,6 +22,7 @@ import pandas as pd
 import torch
 from sklearn.base import clone
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import StandardScaler
 from torch import nn
 
@@ -103,8 +105,24 @@ def train_net(Zs, ys, Zt=None, bs=1024):
             opt.step()
             step += 1
     net.eval()
-    return lambda Z: torch.sigmoid(net.cls(net.feat(torch.tensor(Z, dtype=torch.float32, device=DEV)))).squeeze(1) \
-        .detach().cpu().numpy()
+
+    @torch.no_grad()
+    def run(Z, head):  # head=True: điểm tấn công; head=False: đặc trưng ẩn (để đo còn tách miền không)
+        h = net.feat(torch.tensor(Z, dtype=torch.float32, device=DEV))
+        return (torch.sigmoid(net.cls(h)).squeeze(1) if head else h).cpu().numpy()
+    return run
+
+
+def domain_auc(As, At, n=50_000):
+    """AUC của LR phân biệt nguồn/đích, đo trên nửa dữ liệu không dùng để fit.
+    ≈ 0.5: hai miền không phân biệt được; ≈ 1: tách hoàn toàn."""
+    rng = np.random.default_rng(SEED)
+    n = min(n, len(As), len(At))
+    a, b = As[rng.choice(len(As), n, replace=False)], At[rng.choice(len(At), n, replace=False)]
+    X, y, half = np.r_[a, b], np.r_[np.zeros(n), np.ones(n)], rng.permutation(2 * n)
+    fit, ev = half[:n], half[n:]
+    clf = LogisticRegression(max_iter=1000).fit(X[fit], y[fit])
+    return roc_auc_score(y[ev], clf.predict_proba(X[ev])[:, 1])
 
 
 rows = []
@@ -123,7 +141,8 @@ for s in nets:
     Z = {k: {sp: sc.transform(slog(v)) for sp, v in X[k].items()} for k in nets}
     mlp = train_net(Z[s]["train"], Y[s]["train"])
     for t in nets:  # MLP thường: đánh giá cả trong mạng để so với mô hình cơ sở
-        report(s, t, "MLP", mlp(Z[s]["val"]), mlp(Z[t]["test"]))
+        extra = {} if t == s else {"dom_auc": domain_auc(mlp(Z[s]["train"], False), mlp(Z[t]["train"], False))}
+        report(s, t, "MLP", mlp(Z[s]["val"], True), mlp(Z[t]["test"], True), **extra)
     for t in [x for x in nets if x != s]:
         Zs, Zt = Z[s]["train"], Z[t]["train"]  # Zt: train đích, KHÔNG dùng nhãn
         # IW: bộ phân loại miền trên mẫu con cân bằng 2 miền
@@ -134,14 +153,16 @@ for s in nets:
         w = np.clip(p / (1 - p), 0, 100)  # chặn trên để vài dòng không áp đảo
         w /= w.mean()
         ess = w.sum() ** 2 / (w ** 2).sum() / len(w)  # tỉ lệ cỡ mẫu hiệu dụng (1 = không đổi)
+        dauc = domain_auc(Zs, Zt)  # hai mạng tách nhau tới mức nào trên đặc trưng gốc
         A = coral_map(Zs, Zt)
         for m in ["LR", "XGB"]:
             clf = base_model(s, m).fit(Zs, Y[s]["train"], sample_weight=w)
-            report(s, t, f"{m}+IW", score(clf, Z[s]["val"]), score(clf, Z[t]["test"]), ess=ess)
+            report(s, t, f"{m}+IW", score(clf, Z[s]["val"]), score(clf, Z[t]["test"]), ess=ess, dom_auc=dauc)
             clf = base_model(s, m).fit(Zs @ A, Y[s]["train"])  # val nguồn cũng đi qua cùng phép biến đổi
             report(s, t, f"{m}+CORAL", score(clf, Z[s]["val"] @ A), score(clf, Z[t]["test"]))
         dann = train_net(Zs, Y[s]["train"], Zt)
-        report(s, t, "MLP+DANN", dann(Z[s]["val"]), dann(Z[t]["test"]))
+        report(s, t, "MLP+DANN", dann(Z[s]["val"], True), dann(Z[t]["test"], True),
+               dom_auc=domain_auc(dann(Zs, False), dann(Zt, False)))  # DANN thành công nếu ≈ 0.5
 
 ad = pd.DataFrame(rows)
 tag = "_quick" if args.quick else ""
@@ -153,6 +174,6 @@ base = base[base.cross & ~base.train.str.contains(r"\+") & base.model.isin(["LR"
 d = pd.concat([base.assign(method=base.model), ad[ad.train != ad.target]])
 d = d[d.rule == "recall90"]
 order = ["LR", "LR+IW", "LR+CORAL", "XGB", "XGB+IW", "XGB+CORAL", "MLP", "MLP+DANN"]
-summ = d.groupby("method")[["macro_f1", "recall", "precision", "pr_auc"]].mean().reindex(order).reset_index()
+summ = d.groupby("method")[["macro_f1", "recall", "precision", "pr_auc", "dom_auc"]].mean().reindex(order).reset_index()
 save_table(summ, f"adapt_summary{tag}")
 print(summ.round(3).to_string(index=False))
