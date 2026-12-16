@@ -19,21 +19,14 @@ import numpy as np
 import pandas as pd
 import polars as pl
 from sklearn.base import clone
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
 from sklearn.model_selection import train_test_split
-from sklearn.naive_bayes import GaussianNB
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import FunctionTransformer, StandardScaler
-from sklearn.svm import LinearSVC
-from xgboost import XGBClassifier
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.common import (ATTACK, DATA_PROC, DATASETS, LABEL, SEED, SHORT, feature_cols,  # noqa: E402
                         load_split, save_table, set_seed)
 from src.metrics import evaluate, select_thresholds  # noqa: E402
+from src.models import MODELS, pipe, score  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--quick", action="store_true", help="20k dòng train, B=50: chỉ để thử code")
@@ -42,30 +35,6 @@ set_seed()
 N_TRAIN = 20_000 if args.quick else None
 N_KNN = 10_000 if args.quick else 100_000  # KNN dự đoán chậm khi tập train lớn (D5)
 B = 50 if args.quick else 2000
-
-# Mô hình và lưới siêu tham số nhỏ (chọn trên val nguồn)
-MODELS = {
-    "LR": (LogisticRegression(max_iter=2000), {"C": [0.01, 1, 100]}),
-    "KNN": (KNeighborsClassifier(n_jobs=-1), {"n_neighbors": [5, 25]}),
-    "NB": (GaussianNB(), {"var_smoothing": [1e-9, 1e-5, 1e-2]}),
-    "SVM": (LinearSVC(), {"C": [0.01, 1]}),
-    "RF": (RandomForestClassifier(n_estimators=200, n_jobs=-1, random_state=SEED), {"max_depth": [12, None]}),
-    "XGB": (XGBClassifier(n_estimators=400, learning_rate=0.1, device="cuda", random_state=SEED),
-            {"max_depth": [6, 10]}),
-}
-
-
-def slog(X):
-    return np.sign(X) * np.log1p(np.abs(X))
-
-
-def pipe(clf):
-    return make_pipeline(FunctionTransformer(slog), StandardScaler(), clf)
-
-
-def score(p, X):
-    """Điểm "tấn công": xác suất lớp 1, riêng SVM dùng khoảng cách tới siêu phẳng."""
-    return p.predict_proba(X)[:, 1] if hasattr(p, "predict_proba") else p.decision_function(X)
 
 
 def load(keys, split):
