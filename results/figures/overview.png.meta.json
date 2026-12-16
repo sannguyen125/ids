@@ -1,0 +1,9 @@
+{
+  "file": "results/figures/overview.png",
+  "script": "src/07_overview.py",
+  "args": [],
+  "seed": 42,
+  "created": "2026-12-17T02:59:56",
+  "commit": "95c2620",
+  "dirty": false
+}

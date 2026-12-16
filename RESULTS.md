@@ -155,3 +155,36 @@ Từng cặp kèm CI 95%: [`improve_metrics.csv`](results/tables/improve_metrics
 - `per_net_scale` làm giảm recall (LR 0.45 → 0.23). Giả thuyết: trung bình mỗi mạng bị chi phối bởi tỉ lệ tấn công rất khác nhau (4% / 13% / 64%), nên trừ trung bình theo mạng làm lệch cả lớp tấn công.
 - Mô hình train ToN báo nhầm 71–90% lưu lượng bình thường của mạng khác (LR): học theo tỉ lệ tấn công cao của ToN.
 - Kết hợp cả bốn (`all`) không tốt hơn từng cách riêng.
+
+## 7. Thích nghi miền (điểm cộng)
+
+Chỉ dùng đặc trưng không nhãn từ train mạng đích; ngưỡng chọn trên val nguồn; trung bình 6 cặp chuyển mạng.
+LR, XGB: mô hình cơ sở bước 3. Từng cặp kèm CI: [`adapt_metrics.csv`](results/tables/adapt_metrics.csv).
+
+<!-- table: results/tables/adapt_summary.csv dec=3 -->
+*Nguồn: [`results/tables/adapt_summary.csv`](results/tables/adapt_summary.csv) · script `src/06_adapt.py` · commit `7d42438`*
+
+| method | macro_f1 | recall | precision | pr_auc |
+|---|---|---|---|---|
+| LR | 0.388 | 0.450 | 0.345 | 0.403 |
+| LR+IW | 0.401 | 0.602 | 0.306 | 0.336 |
+| LR+CORAL | 0.422 | 0.410 | 0.370 | 0.374 |
+| XGB | 0.422 | 0.030 | 0.335 | 0.286 |
+| XGB+IW | 0.459 | 0.183 | 0.285 | 0.345 |
+| XGB+CORAL | 0.407 | 0.007 | 0.219 | 0.291 |
+| MLP | 0.411 | 0.087 | 0.357 | 0.309 |
+| MLP+DANN | 0.425 | 0.149 | 0.338 | 0.312 |
+<!-- /table -->
+
+- Thích nghi miền cũng **chỉ cải thiện ít**: XGB + IW 0.422 → 0.459 (recall 0.03 → 0.18), LR + CORAL 0.388 → 0.422,
+  DANN 0.411 → 0.425 so với MLP thường. Không cách nào đưa macro-F1 về gần mức trong mạng (≈ 0.95).
+- IW: cỡ mẫu hiệu dụng chỉ 0.1–2.6% số dòng nguồn (cột `ess`) → bộ phân loại miền tách được gần như hoàn toàn hai mạng,
+  rất ít dòng nguồn "giống" đích, trọng số không đáng tin. Khớp với mục 3 (KS D lớn, t-SNE tách cụm).
+- Tổng hợp mọi cách: [hình](results/figures/overview.png).
+
+## Kết luận tạm thời
+1. Mức giảm khi chuyển mạng rất lớn (macro-F1 ≈ 0.95 → ≈ 0.4) và không phải do một vài đặc trưng.
+2. Nguyên nhân: lệch đặc trưng lớn (mục 3), lệch tỉ lệ tấn công (4% / 13% / 64%), đường tắt (TTL, port), nhóm tấn công
+   chỉ có ở một mạng, và một phần nhỏ do nhãn không nhất quán giữa hai bộ (mục 5).
+3. Cải thiện đơn giản và thích nghi miền không giám sát chỉ giúp 0.02–0.04 macro-F1 → cần dữ liệu có nhãn của mạng đích
+   (dù ít) hoặc đặc trưng ít phụ thuộc mạng hơn.

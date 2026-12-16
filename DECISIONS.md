@@ -28,3 +28,6 @@ Mỗi mục: quyết định — lý do · đã loại.
 - **D14. Bước 5 giữ siêu tham số của mô hình cơ sở, chỉ chọn lại ngưỡng** (17/12) — tách riêng tác động của từng thay đổi.
 - **D15. Danh sách `NET_DEP` (port, TTL, DNS_QUERY_ID, cửa sổ TCP) và ngưỡng KS 0.5 chốt trước khi xem kết quả chéo mạng**
   (commit 14eee40) — theo hiểu biết miền, không nhìn test đích. Bảng mục 6 là so sánh thăm dò, không dùng để chọn cấu hình.
+- **D16. Thích nghi miền với siêu tham số cố định** (17/12) — IW: LR phân loại miền trên 200k+200k dòng, chặn trọng số ≤ 100;
+  CORAL ε = 1 (như bài gốc); MLP/DANN 256-128, Adam 1e-3, 5 epoch, λ tăng 0 → 1. Không có nhãn đích nên không chỉnh được
+  theo đích · chỉnh trên val nguồn (không phản ánh đích).

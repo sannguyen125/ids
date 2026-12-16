@@ -1,0 +1,11 @@
+{
+  "file": "results/tables/adapt_metrics.csv",
+  "script": "src/06_adapt.py",
+  "args": [],
+  "seed": 42,
+  "created": "2026-12-17T02:59:21",
+  "commit": "7d42438",
+  "dirty": false,
+  "B": 2000,
+  "epochs": 5
+}
