@@ -1,0 +1,9 @@
+{
+  "file": "results/figures/baseline_matrix.png",
+  "script": "src/03b_baseline_report.py",
+  "args": [],
+  "seed": 42,
+  "created": "2026-12-17T01:15:08",
+  "commit": "14eee40",
+  "dirty": false
+}

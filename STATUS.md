@@ -11,15 +11,14 @@ _Cập nhật 17/12/2026_
 - 45–89% dòng test trùng y hệt train (khi bỏ IP/port) → điểm trong mạng bị thổi phồng (D10).
 - CIC18 và ToN có vector giống hệt nhưng khác nhãn (43% số dòng trùng) → lệch khái niệm.
 
-## Tiếp theo (18/12)
-1. `src/03_baseline.py`: 6 mô hình trong Pipeline (LR, KNN, NB, LinearSVM, RF, XGBoost), đặc trưng = `feature_cols()`.
-   Chọn siêu tham số + ngưỡng trên val nguồn. Đánh giá: trong mạng (test đầy đủ + chưa thấy), chéo 3×3, train 2 test 1.
-2. Bootstrap CI B=2000 → bảng chính + heatmap.
+## Đang làm (17/12, làm sớm việc của 18–19/12)
+- `03_baseline.py` đang chạy trong tmux `baseline` (~1 giờ). Đã thử `--quick` OK; `src/metrics.py` khớp sklearn.
+- Sau đó: `03b_baseline_report.py` (bảng + ma trận), `04_errors.py` (nhầm lẫn, theo nhóm tấn công, nhãn mâu thuẫn,
+  SHAP), `05_improve.py` (cải thiện 1–4, LR/RF/XGB). Chạy lại 03 để kiểm tra tái lập (code đã tách `src/models.py`).
 
-Lưu ý từ `auditor` (17/12):
-- `*_SECOND_BYTES` có giá trị tới 1e304 → bước đầu Pipeline phải là log(1+|x|) (không thì StandardScaler/float32 hỏng).
-- Đường tắt có thể có: MIN_TTL (UNSW: bình thường 31, tấn công 254), DNS_QUERY_ID → xét ở cải thiện 1.
-- Mốc PR-AUC = tỉ lệ tấn công của **mẫu** (split_summary.csv), không phải dữ liệu gốc.
+Lưu ý:
+- Mốc PR-AUC = tỉ lệ tấn công của **mẫu** (split_summary.csv).
+- Đường tắt có thể có: MIN_TTL (UNSW: bình thường 31, tấn công 254), DNS_QUERY_ID → cải thiện 1 bỏ chúng.
 
 ## Vướng mắc
 - Push GitHub: chờ người dùng đồng ý (server chưa có thông tin đăng nhập).

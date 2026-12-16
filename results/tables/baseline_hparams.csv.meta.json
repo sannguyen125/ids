@@ -1,0 +1,9 @@
+{
+  "file": "results/tables/baseline_hparams.csv",
+  "script": "src/03_baseline.py",
+  "args": [],
+  "seed": 42,
+  "created": "2026-12-17T01:14:49",
+  "commit": "14eee40",
+  "dirty": false
+}

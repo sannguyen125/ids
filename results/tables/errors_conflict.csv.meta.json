@@ -1,0 +1,9 @@
+{
+  "file": "results/tables/errors_conflict.csv",
+  "script": "src/04_errors.py",
+  "args": [],
+  "seed": 42,
+  "created": "2026-12-17T01:15:25",
+  "commit": "14eee40",
+  "dirty": false
+}
