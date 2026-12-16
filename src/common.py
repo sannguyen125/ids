@@ -101,3 +101,21 @@ def save_figure(fig, name: str, extra: dict | None = None, dpi: int = 200) -> Pa
     fig.savefig(path, dpi=dpi, bbox_inches="tight")
     _write_meta(path, extra)
     return path
+
+
+# Màu cố định cho 3 mạng (bảng màu đã kiểm tra mù màu của skill dataviz) và kiểu hình chung
+NET_COLORS = {"unsw": "#257de0", "cic2018": "#f47230", "toniot": "#00b894"}
+SHORT = {"unsw": "UNSW", "cic2018": "CIC18", "toniot": "ToN"}
+
+
+def plot_style() -> None:
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"figure.dpi": 100, "font.size": 9, "axes.edgecolor": "#c2c2c2",
+                         "axes.labelcolor": "#666666", "xtick.color": "#666666", "ytick.color": "#666666",
+                         "axes.spines.top": False, "axes.spines.right": False})
+
+
+def load_split(key: str, split: str):
+    """Đọc một tập đã chia (polars DataFrame)."""
+    import polars as pl
+    return pl.read_parquet(DATA_PROC / f"{key}_{split}.parquet")
