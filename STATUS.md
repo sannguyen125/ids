@@ -30,3 +30,6 @@ Xong phần thiết lập (môi trường, git, dữ liệu, tệp quản lý, h
 ## Nhật ký
 - 16/12: Tải dữ liệu lần 1: CIC-2018 và ToN-IoT bị cắt cụt (sai SHA1, ToN mất lớp `backdoor`) → xoá. Tải lại lần 2: cả 3 khớp SHA1.
 - 16/12: Môi trường đạt hết kiểm tra (`check_env.py`); `verify_data.py` chạy 2 lần ra CSV giống hệt.
+- 16/12: Thêm `.claude/` (hook chặn push + nhắc STATUS.md, skill verify-data / run-experiment / check-results,
+  subagent `auditor`) và `scripts/run_tmux.sh`. Hook đã thử: đang hoạt động. Auditor chưa chạy lần nào
+  (chưa có dữ liệu đã chia); sẽ chạy thử lần đầu ngày 17/12.
