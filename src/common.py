@@ -88,15 +88,18 @@ def git_info() -> dict:
             "dirty": bool(run("status", "--porcelain", "--", "src", "scripts"))}
 
 
+_GIT_AT_START = None  # trạng thái git lúc script bắt đầu chạy (code thật sự đã chạy), lấy ở lần lưu đầu tiên
+
+
 def _write_meta(path: Path, extra: dict | None) -> None:
     meta = {"file": str(path.relative_to(ROOT)),
             "script": str(Path(sys.argv[0]).resolve().relative_to(ROOT)) if sys.argv[0] else "?",
             "args": sys.argv[1:], "seed": SEED,
-            "created": datetime.now().isoformat(timespec="seconds"), **git_info(), **(extra or {})}
+            "created": datetime.now().isoformat(timespec="seconds"), **_GIT_AT_START, **(extra or {})}
     path.with_suffix(path.suffix + ".meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
 
 
-def save_table(df, name: str, extra: dict | None = None, float_format: str = "%.6g") -> Path:
+def save_table(df, name: str, extra: dict | None = None, float_format: str = "%.10g") -> Path:
     """Lưu bảng vào results/tables/<name>.csv kèm <name>.csv.meta.json."""
     TABLES.mkdir(parents=True, exist_ok=True)
     path = TABLES / f"{name}.csv"
@@ -130,3 +133,8 @@ def load_split(key: str, split: str):
     """Đọc một tập đã chia (polars DataFrame)."""
     import polars as pl
     return pl.read_parquet(DATA_PROC / f"{key}_{split}.parquet")
+
+
+# Ghi nhận commit ngay khi import (đầu mỗi lần chạy), không phải lúc lưu: nếu commit trong lúc đang chạy,
+# meta vẫn ghi đúng phiên bản code đã chạy.
+_GIT_AT_START = git_info()
