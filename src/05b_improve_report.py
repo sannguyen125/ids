@@ -1,7 +1,8 @@
 """Tóm tắt bước 5: "trước và sau" cải thiện, chuyển mạng 1 → 1, ngưỡng chính (recall90).
 
 Chạy: .venv/bin/python src/05b_improve_report.py
-Ra:   results/tables/improve_summary.csv (trung bình 6 cặp mạng), improve_best_pairs.csv (từng cặp, kèm CI)
+Ra:   results/tables/improve_summary.csv (trung bình 6 cặp mạng; từng cặp kèm CI: improve_metrics.csv)
+Không chọn "biến thể tốt nhất" theo test đích (sẽ là dùng nhãn đích để chọn).
 """
 import sys
 from pathlib import Path
@@ -23,11 +24,3 @@ summ.columns = [f"{m}_{c.replace('macro_', '')}" for c, m in summ.columns]  # vd
 summ = summ.reindex(order).reset_index()
 save_table(summ, "improve_summary")
 print(summ.round(3).to_string(index=False))
-
-# Từng cặp mạng: mô hình cơ sở và biến thể tốt nhất (theo macro-F1 trung bình) của mỗi mô hình, kèm CI 95%
-cols = ["train", "target", "model", "variant", "macro_f1", "macro_f1_lo", "macro_f1_hi", "recall", "recall_lo",
-        "recall_hi"]
-best = {m: max(order[1:], key=lambda v: summ.loc[summ.variant == v, f"{m}_f1"].item()) for m in imp.model.unique()}
-pairs = d[d.apply(lambda r: r.variant in ("baseline", best[r.model]), axis=1)][cols]
-save_table(pairs.sort_values(["model", "train", "target", "variant"]), "improve_best_pairs")
-print(best)
