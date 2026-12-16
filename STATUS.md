@@ -1,24 +1,28 @@
 # Tình trạng
 
-_Cập nhật 17/12/2026_
+_Cập nhật 17/12/2026, 02:00_
 
 ## Đã xong
-- 16/12: môi trường (`.venv`, GPU OK), dữ liệu (3 CSV khớp SHA1), git, tệp quản lý, `.claude/`.
-- 17/12: `src/01_prepare.py` (mẫu 1 triệu dòng/bộ, chia 70/15/15) và `src/02_shift.py` (KS, trùng vector, PCA/t-SNE).
-  Chạy lại cùng seed ra giống hệt. Kết quả: RESULTS.md mục 2–3.
+- 16/12: môi trường, dữ liệu (khớp SHA1), git, tệp quản lý, `.claude/`.
+- 17/12 (làm sớm việc của 17–19/12), kết quả ở RESULTS.md mục 2–6:
+  - `01_prepare` (mẫu + chia), `02_shift` (KS, trùng vector, PCA/t-SNE): chạy lại ra giống hệt; `auditor` không thấy rò rỉ.
+  - `03_baseline` (6 mô hình, chéo mạng, bootstrap GPU; `src/metrics.py` khớp sklearn) + `03b` (bảng, ma trận).
+  - `04_errors` (nhầm lẫn, theo nhóm tấn công, nhãn mâu thuẫn, SHAP).
+  - `05_improve` (cải thiện 1–4) + `05b` (bảng trước/sau).
 
-## Phát hiện cần nhớ
-- 45–89% dòng test trùng y hệt train (khi bỏ IP/port) → điểm trong mạng bị thổi phồng (D10).
-- CIC18 và ToN có vector giống hệt nhưng khác nhãn (43% số dòng trùng) → lệch khái niệm.
+## Phát hiện chính
+- Chuyển mạng: macro-F1 0.93–0.96 → 0.26–0.45. RF/XGB recall ≈ 0 ở mạng khác; LR/SVM ≈ 0.45.
+- 45–89% test trùng train → điểm trong mạng bị thổi phồng 0.04–0.08.
+- SHAP: UNSW dựa vào MIN_TTL (đường tắt). Nhãn mâu thuẫn CIC18/ToN chỉ giải thích 8% lỗi.
+- Cải thiện 1–4 giúp ít, không đều; tốt nhất LR + `ks_select` (0.388 → 0.430).
 
-## Đang làm (17/12, làm sớm việc của 18–19/12)
-- `03_baseline.py` đang chạy trong tmux `baseline` (~1 giờ). Đã thử `--quick` OK; `src/metrics.py` khớp sklearn.
-- Sau đó: `03b_baseline_report.py` (bảng + ma trận), `04_errors.py` (nhầm lẫn, theo nhóm tấn công, nhãn mâu thuẫn,
-  SHAP), `05_improve.py` (cải thiện 1–4, LR/RF/XGB). Chạy lại 03 để kiểm tra tái lập (code đã tách `src/models.py`).
+## Đang làm
+- tmux `improve`: đang chạy lại `03_baseline` để kiểm tra tái lập (so SHA1 với lần 1, lưu ở scratchpad).
 
-Lưu ý:
-- Mốc PR-AUC = tỉ lệ tấn công của **mẫu** (split_summary.csv).
-- Đường tắt có thể có: MIN_TTL (UNSW: bình thường 31, tấn công 254), DNS_QUERY_ID → cải thiện 1 bỏ chúng.
+## Tiếp theo (20/12, điểm cộng)
+1. Importance weighting, CORAL (LR/XGB), DANN với MLP trên GPU — dùng train đích không nhãn.
+2. MLP thường (không thích nghi) làm mốc cho DANN.
+3. Gọi `auditor` kiểm tra bước 3–5 (rò nhãn đích, số liệu RESULTS.md).
 
 ## Vướng mắc
 - Push GitHub: chờ người dùng đồng ý (server chưa có thông tin đăng nhập).
@@ -28,9 +32,7 @@ Lưu ý:
 | Ngày | Việc | |
 |---|---|---|
 | 16/12 | Môi trường, dữ liệu, git | ✅ |
-| 17/12 | Chia dữ liệu, đo độ lệch | ✅ |
-| 18/12 | Mô hình cơ sở, ma trận chéo mạng, bootstrap | ⏳ |
-| 19/12 | Phân tích lỗi, SHAP, cải thiện 1–4 | ⏳ |
-| 20/12 | Importance weighting, CORAL, DANN | ⏳ |
+| 17/12 | Chia dữ liệu, độ lệch, mô hình cơ sở, phân tích lỗi, cải thiện 1–4 | ✅ |
+| 18–20/12 | Importance weighting, CORAL, DANN; kiểm tra lại toàn bộ | ⏳ |
 | 21/12 | Dự phòng, chạy lại từ đầu, README cho bạn cùng nhóm | ⏳ |
 | 23–25/12 | Báo cáo .docx, in | ⏳ |

@@ -127,3 +127,30 @@ Cột: `in` trong mạng, `in_unseen` phần test chưa thấy ở train, `cross
 - SHAP ([hình](results/figures/errors_shap.png)): XGB train UNSW dựa gần như hoàn toàn vào **MIN_TTL** (đường tắt:
   TTL phụ thuộc hệ điều hành và số chặng mạng, không phải hành vi tấn công); CIC18 dựa vào DURATION_IN, MAX_TTL, port;
   ToN dựa vào SRC_TO_DST_SECOND_BYTES, L7_PROTO, port. Các đặc trưng này lại lệch mạnh giữa mạng (mục 3).
+
+## 6. Cải thiện 1–4 (chuyển mạng 1 → 1, LR / RF / XGB)
+
+Trung bình 6 cặp mạng, ngưỡng chính. Siêu tham số giữ như mô hình cơ sở, ngưỡng chọn lại trên val nguồn.
+`drop_netdep` bỏ port, TTL, DNS_QUERY_ID, cửa sổ TCP · `per_net_scale` chuẩn hoá theo từng mạng (đích: train không nhãn) ·
+`balanced` cân bằng lớp · `ks_select` bỏ đặc trưng có KS D > 0.5 giữa train nguồn và train đích (không nhãn) · `all` cả bốn.
+Từng cặp kèm CI 95%: [`improve_metrics.csv`](results/tables/improve_metrics.csv).
+
+<!-- table: results/tables/improve_summary.csv dec=3 -->
+*Nguồn: [`results/tables/improve_summary.csv`](results/tables/improve_summary.csv) · script `src/05b_improve_report.py` · commit `07a61b0`*
+
+| variant | LR_f1 | RF_f1 | XGB_f1 | LR_recall | RF_recall | XGB_recall | LR_pr_auc | RF_pr_auc | XGB_pr_auc |
+|---|---|---|---|---|---|---|---|---|---|
+| baseline | 0.388 | 0.405 | 0.422 | 0.450 | 0.000 | 0.030 | 0.403 | 0.304 | 0.286 |
+| drop_netdep | 0.353 | 0.411 | 0.429 | 0.457 | 0.010 | 0.031 | 0.385 | 0.315 | 0.283 |
+| per_net_scale | 0.405 | 0.406 | 0.405 | 0.226 | 0.000 | 0.004 | 0.310 | 0.313 | 0.280 |
+| balanced | 0.403 | 0.406 | 0.418 | 0.466 | 0.000 | 0.027 | 0.410 | 0.315 | 0.309 |
+| ks_select | 0.430 | 0.403 | 0.413 | 0.552 | 0.000 | 0.010 | 0.436 | 0.278 | 0.265 |
+| all | 0.385 | 0.374 | 0.419 | 0.591 | 0.105 | 0.050 | 0.326 | 0.258 | 0.278 |
+<!-- /table -->
+
+- Các cách đơn giản **chỉ cải thiện ít và không đều**. Rõ nhất: LR + `ks_select` (macro-F1 0.388 → 0.430,
+  recall 0.45 → 0.55), tăng mạnh ở UNSW → CIC18 (0.53 → 0.66) và UNSW → ToN (0.35 → 0.47), nhưng giảm ở ToN → CIC18.
+- RF/XGB vẫn gần như không bắt được tấn công ở mạng khác dù bỏ đường tắt: vấn đề không chỉ ở vài đặc trưng.
+- `per_net_scale` làm giảm recall (LR 0.45 → 0.23). Giả thuyết: trung bình mỗi mạng bị chi phối bởi tỉ lệ tấn công rất khác nhau (4% / 13% / 64%), nên trừ trung bình theo mạng làm lệch cả lớp tấn công.
+- Mô hình train ToN báo nhầm 71–90% lưu lượng bình thường của mạng khác (LR): học theo tỉ lệ tấn công cao của ToN.
+- Kết hợp cả bốn (`all`) không tốt hơn từng cách riêng.
