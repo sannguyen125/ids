@@ -35,6 +35,17 @@ DATASETS = {
 }
 LABEL, ATTACK = "Label", "Attack"
 ID_COLS = ["IPV4_SRC_ADDR", "L4_SRC_PORT", "IPV4_DST_ADDR", "L4_DST_PORT"]  # định danh luồng
+IP_COLS = ["IPV4_SRC_ADDR", "IPV4_DST_ADDR"]  # chuỗi, không đưa vào mô hình
+# Cột phụ do 01_prepare thêm: KHÔNG BAO GIỜ được làm đặc trưng (seen_in_train tính từ tập train → rò rỉ)
+AUX_COLS = [LABEL, ATTACK, "AttackGroup", "fhash", "seen_in_train"]
+
+
+def feature_cols(df, drop_ports: bool = False) -> list[str]:
+    """41 đặc trưng số (bỏ IP); drop_ports=True → 39 đặc trưng (bỏ cả port, dùng cho fhash)."""
+    drop = set(AUX_COLS) | set(IP_COLS) | ({"L4_SRC_PORT", "L4_DST_PORT"} if drop_ports else set())
+    cols = [c for c in df.columns if c not in drop]
+    assert len(cols) == (39 if drop_ports else 41), cols
+    return cols
 
 # Gộp tên tấn công của 3 bộ về nhóm chung để so sánh khi chuyển mạng
 ATTACK_GROUP = {

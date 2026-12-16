@@ -26,13 +26,13 @@ from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.common import (DATASETS, LABEL, NET_COLORS, SEED, SHORT, load_split, plot_style,  # noqa: E402
-                        save_figure, save_table)
+                        feature_cols, save_figure, save_table)
 
 N_KS, N_EMB = 100_000, 3_000
 nets = list(DATASETS)
 tr = {k: load_split(k, "train") for k in nets}
 va = {k: load_split(k, "val") for k in nets}
-FEATS = [c for c, t in tr["unsw"].schema.items() if t.is_numeric() and c not in (LABEL, "fhash")]
+FEATS = feature_cols(tr["unsw"])  # 41 đặc trưng số (gồm port, bỏ IP)
 sub = {k: tr[k].sample(N_KS, seed=SEED) for k in nets}
 
 # 1) KS từng đặc trưng: 3 cặp mạng khác nhau + 3 mốc trong cùng mạng

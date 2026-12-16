@@ -20,8 +20,8 @@ import polars as pl
 from sklearn.model_selection import train_test_split
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.common import (ATTACK, ATTACK_GROUP, DATA_PROC, DATA_RAW, DATASETS, ID_COLS, LABEL,  # noqa: E402
-                        SEED, save_table)
+from src.common import (ATTACK, ATTACK_GROUP, DATA_PROC, DATA_RAW, DATASETS, LABEL, SEED,  # noqa: E402
+                        feature_cols, save_table)
 
 N_SAMPLE, MIN_PER_CLASS = 1_000_000, 2_000
 SPLITS = {"train": 0.70, "val": 0.15, "test": 0.15}
@@ -32,7 +32,7 @@ problems, summary, attacks = [], [], []
 for key, d in DATASETS.items():
     print(f"== {d['name']}")
     df = pl.read_csv(DATA_RAW / d["file"])
-    feats = [c for c in df.columns if c not in (LABEL, ATTACK, *ID_COLS)]
+    feats = feature_cols(df, drop_ports=True)
     # Ép mọi đặc trưng về Float64: polars đoán kiểu khác nhau giữa các bộ (vd FTP_COMMAND_RET_CODE),
     # làm fhash của cùng một giá trị khác nhau giữa các mạng
     df = df.with_columns(pl.col(feats).cast(pl.Float64))
@@ -44,6 +44,7 @@ for key, d in DATASETS.items():
     raw_counts = dict(df[ATTACK].value_counts().iter_rows())
     want = {a: min(c, max(round(c * frac), MIN_PER_CLASS)) for a, c in raw_counts.items()}
     df = pl.concat([df.filter(pl.col(ATTACK) == a).sample(want[a], seed=SEED) for a in sorted(want)])
+    df = df.sample(fraction=1.0, shuffle=True, seed=SEED)  # xáo để Parquet không xếp theo loại tấn công
 
     # 2) Chia 70 / 15 / 15: tách train trước, phần còn lại chia đôi thành val và test
     idx, y = np.arange(df.height), df[ATTACK].to_numpy()
