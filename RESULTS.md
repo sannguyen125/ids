@@ -156,35 +156,67 @@ Từng cặp kèm CI 95%: [`improve_metrics.csv`](results/tables/improve_metrics
 - Mô hình train ToN báo nhầm 71–90% lưu lượng bình thường của mạng khác (LR): học theo tỉ lệ tấn công cao của ToN.
 - Kết hợp cả bốn (`all`) không tốt hơn từng cách riêng.
 
-## 7. Thích nghi miền (điểm cộng)
+## 7. Thích nghi miền (điểm cộng) và tổng hợp
 
 Chỉ dùng đặc trưng không nhãn từ train mạng đích; ngưỡng chọn trên val nguồn; trung bình 6 cặp chuyển mạng.
-LR, XGB: mô hình cơ sở bước 3. Từng cặp kèm CI: [`adapt_metrics.csv`](results/tables/adapt_metrics.csv).
+`dom_auc`: AUC phân biệt nguồn/đích (IW: đặc trưng gốc; MLP, DANN: đặc trưng ẩn) — 0.5 = không phân biệt được.
+Từng cặp kèm CI: [`adapt_metrics.csv`](results/tables/adapt_metrics.csv).
 
 <!-- table: results/tables/adapt_summary.csv dec=3 -->
-*Nguồn: [`results/tables/adapt_summary.csv`](results/tables/adapt_summary.csv) · script `src/06_adapt.py` · commit `7d42438`*
+*Nguồn: [`results/tables/adapt_summary.csv`](results/tables/adapt_summary.csv) · script `src/06_adapt.py` · commit `7ae123b`*
 
-| method | macro_f1 | recall | precision | pr_auc |
-|---|---|---|---|---|
-| LR | 0.388 | 0.450 | 0.345 | 0.403 |
-| LR+IW | 0.401 | 0.602 | 0.306 | 0.336 |
-| LR+CORAL | 0.422 | 0.410 | 0.370 | 0.374 |
-| XGB | 0.422 | 0.030 | 0.335 | 0.286 |
-| XGB+IW | 0.459 | 0.183 | 0.285 | 0.345 |
-| XGB+CORAL | 0.407 | 0.007 | 0.219 | 0.291 |
-| MLP | 0.411 | 0.087 | 0.357 | 0.309 |
-| MLP+DANN | 0.425 | 0.149 | 0.338 | 0.312 |
+| method | macro_f1 | recall | precision | pr_auc | dom_auc |
+|---|---|---|---|---|---|
+| LR | 0.388 | 0.450 | 0.345 | 0.403 | — |
+| LR+IW | 0.401 | 0.602 | 0.306 | 0.335 | 0.980 |
+| LR+CORAL | 0.422 | 0.410 | 0.370 | 0.374 | — |
+| XGB | 0.422 | 0.030 | 0.335 | 0.286 | — |
+| XGB+IW | 0.459 | 0.183 | 0.285 | 0.345 | 0.980 |
+| XGB+CORAL | 0.407 | 0.007 | 0.219 | 0.291 | — |
+| MLP | 0.411 | 0.087 | 0.357 | 0.309 | 0.994 |
+| MLP+DANN | 0.425 | 0.149 | 0.338 | 0.312 | 0.988 |
 <!-- /table -->
 
-- Thích nghi miền cũng **chỉ cải thiện ít**: XGB + IW 0.422 → 0.459 (recall 0.03 → 0.18), LR + CORAL 0.388 → 0.422,
-  DANN 0.411 → 0.425 so với MLP thường. Không cách nào đưa macro-F1 về gần mức trong mạng (≈ 0.95).
-- IW: cỡ mẫu hiệu dụng chỉ 0.1–2.6% số dòng nguồn (cột `ess`) → bộ phân loại miền tách được gần như hoàn toàn hai mạng,
-  rất ít dòng nguồn "giống" đích, trọng số không đáng tin. Khớp với mục 3 (KS D lớn, t-SNE tách cụm).
-- Tổng hợp mọi cách: [hình](results/figures/overview.png).
+Tổng hợp mọi cách so với mốc của nó (LR, XGB, MLP): `delta_f1` chênh macro-F1 trung bình, `wins` số cặp tốt hơn
+mốc (trên 6), `delta_min`/`delta_max` chênh nhỏ nhất/lớn nhất. **So sánh thăm dò trên test đích, không dùng để chọn
+cấu hình.** [Hình](results/figures/overview.png).
+
+<!-- table: results/tables/overview.csv cols=method,kind,macro_f1,recall,precision,delta_f1,wins,delta_min,delta_max dec=3 -->
+*Nguồn: [`results/tables/overview.csv`](results/tables/overview.csv) · script `src/07_overview.py` · commit `7ae123b`*
+
+| method | kind | macro_f1 | recall | precision | delta_f1 | wins | delta_min | delta_max |
+|---|---|---|---|---|---|---|---|---|
+| LR | mốc | 0.388 | 0.450 | 0.345 | 0.000 | 0 | 0.000 | 0.000 |
+| XGB | mốc | 0.422 | 0.030 | 0.335 | 0.000 | 0 | 0.000 | 0.000 |
+| MLP | mốc | 0.411 | 0.087 | 0.357 | 0.000 | 0 | 0.000 | 0.000 |
+| LR + drop_netdep | cải thiện 1–4 | 0.353 | 0.457 | 0.301 | -0.036 | 1 | -0.104 | 0.010 |
+| XGB + drop_netdep | cải thiện 1–4 | 0.429 | 0.031 | 0.320 | 0.006 | 3 | -0.003 | 0.042 |
+| LR + per_net_scale | cải thiện 1–4 | 0.405 | 0.226 | 0.268 | 0.017 | 3 | -0.111 | 0.164 |
+| XGB + per_net_scale | cải thiện 1–4 | 0.405 | 0.004 | 0.044 | -0.018 | 0 | -0.069 | 0.000 |
+| LR + balanced | cải thiện 1–4 | 0.403 | 0.466 | 0.355 | 0.015 | 4 | -0.063 | 0.101 |
+| XGB + balanced | cải thiện 1–4 | 0.418 | 0.027 | 0.313 | -0.004 | 2 | -0.029 | 0.015 |
+| LR + ks_select | cải thiện 1–4 | 0.430 | 0.552 | 0.372 | 0.041 | 4 | -0.065 | 0.130 |
+| XGB + ks_select | cải thiện 1–4 | 0.413 | 0.010 | 0.155 | -0.009 | 2 | -0.069 | 0.008 |
+| LR + all | cải thiện 1–4 | 0.385 | 0.591 | 0.285 | -0.003 | 2 | -0.081 | 0.116 |
+| XGB + all | cải thiện 1–4 | 0.419 | 0.050 | 0.143 | -0.003 | 1 | -0.081 | 0.130 |
+| LR+IW | thích nghi miền | 0.401 | 0.602 | 0.306 | 0.013 | 2 | -0.207 | 0.261 |
+| LR+CORAL | thích nghi miền | 0.422 | 0.410 | 0.370 | 0.034 | 3 | -0.098 | 0.204 |
+| XGB+IW | thích nghi miền | 0.459 | 0.183 | 0.285 | 0.036 | 3 | -0.067 | 0.193 |
+| XGB+CORAL | thích nghi miền | 0.407 | 0.007 | 0.219 | -0.015 | 2 | -0.078 | 0.000 |
+| MLP+DANN | thích nghi miền | 0.425 | 0.149 | 0.338 | 0.014 | 3 | -0.051 | 0.087 |
+<!-- /table -->
+
+- **Không cách nào cải thiện ổn định**: tốt nhất chỉ thắng 4/6 cặp (LR + `balanced`, LR + `ks_select`); trung bình
+  tăng ≤ 0.041 và thường nhờ một, hai cặp (vd XGB + IW: +0.19 ở UNSW → ToN nhưng −0.07 ở ToN → UNSW).
+- Recall tăng thường đi kèm precision giảm (vd LR + IW: recall 0.45 → 0.60, precision 0.345 → 0.306).
+- Hai mạng gần như tách rời: `dom_auc` của IW 0.94 (CIC18 ↔ ToN) đến 0.999 (các cặp có UNSW) → cỡ mẫu hiệu dụng của
+  IW chỉ 0.1–2.6% (`ess` trong adapt_metrics.csv), trọng số không đáng tin.
+- **DANN không tạo được đặc trưng bất biến miền** (`dom_auc` 0.988 so với 0.994 của MLP thường; cấu hình 5 epoch,
+  trọng số miền 1, D16).
 
 ## Kết luận tạm thời
 1. Mức giảm khi chuyển mạng rất lớn (macro-F1 ≈ 0.95 → ≈ 0.4) và không phải do một vài đặc trưng.
-2. Nguyên nhân: lệch đặc trưng lớn (mục 3), lệch tỉ lệ tấn công (4% / 13% / 64%), đường tắt (TTL, port), nhóm tấn công
-   chỉ có ở một mạng, và một phần nhỏ do nhãn không nhất quán giữa hai bộ (mục 5).
-3. Cải thiện đơn giản và thích nghi miền không giám sát chỉ giúp tối đa ≈ 0.04 macro-F1 (trung bình) → cần dữ liệu có nhãn của mạng đích
-   (dù ít) hoặc đặc trưng ít phụ thuộc mạng hơn.
+2. Nguyên nhân thấy được: lệch đặc trưng lớn (mục 3, `dom_auc` ≈ 1), lệch tỉ lệ tấn công (4% / 13% / 64%), đường tắt
+   (TTL, port), nhóm tấn công chỉ có ở một mạng, và một phần nhỏ do nhãn không nhất quán giữa hai bộ (mục 5).
+3. Cải thiện đơn giản và thích nghi miền không giám sát không cải thiện ổn định (≤ 4/6 cặp, trung bình ≤ +0.04).
+   Giả thuyết (chưa kiểm chứng): cần một ít dữ liệu có nhãn của mạng đích, hoặc đặc trưng ít phụ thuộc mạng hơn.

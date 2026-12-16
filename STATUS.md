@@ -1,6 +1,6 @@
 # Tình trạng
 
-_Cập nhật 17/12/2026, 03:10_
+_Cập nhật 17/12/2026, 03:45_
 
 ## Đã xong
 - 16/12: môi trường, dữ liệu (khớp SHA1), git, tệp quản lý, `.claude/`.
@@ -15,14 +15,15 @@ _Cập nhật 17/12/2026, 03:10_
 - Chuyển mạng: macro-F1 0.93–0.96 → 0.38–0.45 (NB 0.26). RF/XGB recall ≈ 0 ở mạng khác; LR/SVM ≈ 0.45.
 - 45–89% test trùng train → điểm trong mạng bị thổi phồng 0.04–0.08.
 - SHAP: UNSW dựa vào MIN_TTL (đường tắt). Nhãn mâu thuẫn CIC18/ToN chỉ giải thích 8% lỗi.
-- Thích nghi miền cũng chỉ +0.01–0.04 (XGB + IW tốt nhất 0.459); ESS của IW 0.1–2.6%.
+- Không cách nào (1–4, IW, CORAL, DANN) cải thiện ổn định: ≤ 4/6 cặp, trung bình ≤ +0.04. Hai mạng tách rời
+  (AUC phân loại miền 0.94–1.00); DANN không làm đặc trưng bất biến miền (0.988 so với 0.994).
 - Cải thiện 1–4 giúp ít, không đều (so sánh thăm dò; thay đổi lớn nhất LR + `ks_select` 0.388 → 0.430).
 
 ## Đang làm
 - Không có lần chạy nào. Tái lập bước 3: giống hệt trừ RF (≤ 0.0007, do cộng song song) → đã sửa `score()`.
 
 ## Tiếp theo (18–21/12)
-1. `auditor` kiểm tra bước 6.
+1. `auditor` đã kiểm tra bước 6 (không rò nhãn; đã sửa diễn giải, thêm `dom_auc`, bảng `overview.csv`).
 2. Chạy lại toàn bộ 01 → 07 từ đầu (≈ 2,5 giờ), so với kết quả hiện tại (xác nhận bản sửa RF).
 3. README cho bạn cùng nhóm: quy trình, ý nghĩa từng bảng/hình, cách trình bày.
 4. (Tuỳ thời gian) Thêm: dùng một ít nhãn đích (few-shot) để cho thấy chi phí cần thiết; LightGBM.

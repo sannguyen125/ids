@@ -3,8 +3,8 @@
   "script": "src/06_adapt.py",
   "args": [],
   "seed": 42,
-  "created": "2026-12-17T02:59:21",
-  "commit": "7d42438",
+  "created": "2026-12-17T03:33:46",
+  "commit": "7ae123b",
   "dirty": false,
   "B": 2000,
   "epochs": 5
