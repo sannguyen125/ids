@@ -33,6 +33,9 @@ for key, d in DATASETS.items():
     print(f"== {d['name']}")
     df = pl.read_csv(DATA_RAW / d["file"])
     feats = [c for c in df.columns if c not in (LABEL, ATTACK, *ID_COLS)]
+    # Ép mọi đặc trưng về Float64: polars đoán kiểu khác nhau giữa các bộ (vd FTP_COMMAND_RET_CODE),
+    # làm fhash của cùng một giá trị khác nhau giữa các mạng
+    df = df.with_columns(pl.col(feats).cast(pl.Float64))
     df = df.with_columns(pl.col(ATTACK).replace_strict(ATTACK_GROUP).alias("AttackGroup"),
                          pl.struct(feats).hash(seed=0).alias("fhash"))
 
