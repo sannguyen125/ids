@@ -17,7 +17,9 @@ _Cập nhật 17/12/2026, 02:00_
 - Cải thiện 1–4 giúp ít, không đều (so sánh thăm dò; thay đổi lớn nhất LR + `ks_select` 0.388 → 0.430).
 
 ## Đang làm
-- tmux `improve`: đang chạy lại `03_baseline` để kiểm tra tái lập (so SHA1 với lần 1, lưu ở scratchpad).
+- tmux `adapt`: `06_adapt.py` (IW, CORAL, MLP, DANN).
+- Tái lập 03 (chạy lại 17/12): mọi mô hình giống hệt, trừ RF lệch ≤ 0.0007 (cộng xác suất song song, lệch chữ số 16
+  đúng tại ngưỡng). Đã sửa: `score()` làm tròn 9 chữ số. Bảng giữ bản lần 1; chạy lại toàn bộ 21/12 để xác nhận.
 
 ## Tiếp theo (20/12, điểm cộng)
 1. Importance weighting, CORAL (LR/XGB), DANN với MLP trên GPU — dùng train đích không nhãn.
