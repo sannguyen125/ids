@@ -1,7 +1,7 @@
 """Bước 5: cải thiện 1–4 cho chuyển mạng 1 → 1 (LR, RF, XGB), so với mô hình cơ sở.
 
 Chạy: scripts/run_tmux.sh improve .venv/bin/python src/05_improve.py   (--quick: thử nhanh)
-Ra:   results/tables/improve_metrics.csv, improve_summary.csv
+Ra:   results/tables/improve_metrics.csv (tóm tắt: src/05b_improve_report.py)
 
 Biến thể (mỗi cái thêm một thay đổi vào mô hình cơ sở; "all" = cả bốn):
 - drop_netdep: bỏ đặc trưng phụ thuộc cấu hình mạng chứ không phụ thuộc hành vi tấn công
@@ -93,17 +93,6 @@ for s in nets:
                 print(f"{SHORT[s]}→{SHORT[t]} {vname:13s} {m}: {len(feats)} đặc trưng, "
                       f"macro-F1 {rows[-3]['macro_f1']:.3f}", flush=True)
 
-imp = pd.DataFrame(rows)
-# "Trước": mô hình cơ sở ở bước 3, cùng cặp mạng, cùng mô hình
-base = pd.read_csv(TABLES / "baseline_metrics.csv")
-base = base[base.cross & ~base.train.str.contains(r"\+") & base.model.isin(USE)].assign(variant="baseline")
-allm = pd.concat([base, imp], ignore_index=True)
 tag = "_quick" if args.quick else ""
-save_table(imp, f"improve_metrics{tag}", extra={"B": B})
-main = allm[allm.rule == "recall90"]
-summ = main.groupby(["variant", "model"], sort=False)[["macro_f1", "recall", "precision", "pr_auc"]].mean()
-summ = summ.unstack("model")
-summ.columns = [f"{m}: {c}" for c, m in summ.columns]
-summ = summ.reindex(["baseline", *VARIANTS]).reset_index()
-save_table(summ, f"improve_summary{tag}")
-print(summ.round(3).to_string(index=False))
+save_table(pd.DataFrame(rows), f"improve_metrics{tag}", extra={"B": B})
+print("XONG — tóm tắt: src/05b_improve_report.py")
