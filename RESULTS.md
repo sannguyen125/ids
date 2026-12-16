@@ -186,5 +186,5 @@ LR, XGB: mô hình cơ sở bước 3. Từng cặp kèm CI: [`adapt_metrics.csv
 1. Mức giảm khi chuyển mạng rất lớn (macro-F1 ≈ 0.95 → ≈ 0.4) và không phải do một vài đặc trưng.
 2. Nguyên nhân: lệch đặc trưng lớn (mục 3), lệch tỉ lệ tấn công (4% / 13% / 64%), đường tắt (TTL, port), nhóm tấn công
    chỉ có ở một mạng, và một phần nhỏ do nhãn không nhất quán giữa hai bộ (mục 5).
-3. Cải thiện đơn giản và thích nghi miền không giám sát chỉ giúp 0.02–0.04 macro-F1 → cần dữ liệu có nhãn của mạng đích
+3. Cải thiện đơn giản và thích nghi miền không giám sát chỉ giúp tối đa ≈ 0.04 macro-F1 (trung bình) → cần dữ liệu có nhãn của mạng đích
    (dù ít) hoặc đặc trưng ít phụ thuộc mạng hơn.

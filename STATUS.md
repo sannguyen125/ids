@@ -15,7 +15,7 @@ _Cập nhật 17/12/2026, 03:10_
 - Chuyển mạng: macro-F1 0.93–0.96 → 0.38–0.45 (NB 0.26). RF/XGB recall ≈ 0 ở mạng khác; LR/SVM ≈ 0.45.
 - 45–89% test trùng train → điểm trong mạng bị thổi phồng 0.04–0.08.
 - SHAP: UNSW dựa vào MIN_TTL (đường tắt). Nhãn mâu thuẫn CIC18/ToN chỉ giải thích 8% lỗi.
-- Thích nghi miền cũng chỉ +0.02–0.04 (XGB + IW tốt nhất 0.459); ESS của IW 0.1–2.6%.
+- Thích nghi miền cũng chỉ +0.01–0.04 (XGB + IW tốt nhất 0.459); ESS của IW 0.1–2.6%.
 - Cải thiện 1–4 giúp ít, không đều (so sánh thăm dò; thay đổi lớn nhất LR + `ks_select` 0.388 → 0.430).
 
 ## Đang làm
