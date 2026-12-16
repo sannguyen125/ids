@@ -11,7 +11,7 @@ _Cập nhật 17/12/2026, 02:00_
   - `05_improve` (cải thiện 1–4) + `05b` (bảng trước/sau).
 
 ## Phát hiện chính
-- Chuyển mạng: macro-F1 0.93–0.96 → 0.26–0.45. RF/XGB recall ≈ 0 ở mạng khác; LR/SVM ≈ 0.45.
+- Chuyển mạng: macro-F1 0.93–0.96 → 0.38–0.45 (NB 0.26). RF/XGB recall ≈ 0 ở mạng khác; LR/SVM ≈ 0.45.
 - 45–89% test trùng train → điểm trong mạng bị thổi phồng 0.04–0.08.
 - SHAP: UNSW dựa vào MIN_TTL (đường tắt). Nhãn mâu thuẫn CIC18/ToN chỉ giải thích 8% lỗi.
 - Cải thiện 1–4 giúp ít, không đều (so sánh thăm dò; thay đổi lớn nhất LR + `ks_select` 0.388 → 0.430).
@@ -22,7 +22,7 @@ _Cập nhật 17/12/2026, 02:00_
 ## Tiếp theo (20/12, điểm cộng)
 1. Importance weighting, CORAL (LR/XGB), DANN với MLP trên GPU — dùng train đích không nhãn.
 2. MLP thường (không thích nghi) làm mốc cho DANN.
-3. Gọi `auditor` kiểm tra bước 3–5 (rò nhãn đích, số liệu RESULTS.md).
+3. Gọi `auditor` kiểm tra bước 6. (Bước 3–5 đã kiểm tra 17/12: không lỗi nghiêm trọng, đã sửa các điểm nêu ra.)
 
 ## Vướng mắc
 - Push GitHub: chờ người dùng đồng ý (server chưa có thông tin đăng nhập).
