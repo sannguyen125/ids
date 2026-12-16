@@ -34,6 +34,24 @@ DATASETS = {
                    expected_rows=16_940_496, expected_attacks=10_841_027),
 }
 LABEL, ATTACK = "Label", "Attack"
+ID_COLS = ["IPV4_SRC_ADDR", "L4_SRC_PORT", "IPV4_DST_ADDR", "L4_DST_PORT"]  # định danh luồng
+
+# Gộp tên tấn công của 3 bộ về nhóm chung để so sánh khi chuyển mạng
+ATTACK_GROUP = {
+    "Benign": "Benign",
+    # UNSW-NB15
+    "Exploits": "Exploit", "Shellcode": "Exploit", "Fuzzers": "Fuzzing", "Generic": "Generic",
+    "Reconnaissance": "Scan", "Analysis": "Scan", "DoS": "DoS", "Backdoor": "Backdoor/Bot", "Worms": "Malware",
+    # CSE-CIC-IDS2018
+    "DDOS attack-HOIC": "DDoS", "DDoS attacks-LOIC-HTTP": "DDoS", "DDOS attack-LOIC-UDP": "DDoS",
+    "DoS attacks-Hulk": "DoS", "DoS attacks-GoldenEye": "DoS", "DoS attacks-SlowHTTPTest": "DoS",
+    "DoS attacks-Slowloris": "DoS", "Bot": "Backdoor/Bot", "Infilteration": "Infiltration",
+    "SSH-Bruteforce": "BruteForce", "FTP-BruteForce": "BruteForce",
+    "Brute Force -Web": "Web", "Brute Force -XSS": "Web", "SQL Injection": "Web",
+    # ToN-IoT
+    "scanning": "Scan", "xss": "Web", "ddos": "DDoS", "password": "BruteForce", "dos": "DoS",
+    "injection": "Web", "backdoor": "Backdoor/Bot", "mitm": "MITM", "ransomware": "Malware",
+}
 
 
 def set_seed(seed: int = SEED) -> None:
