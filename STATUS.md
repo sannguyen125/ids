@@ -23,7 +23,6 @@ Lưu ý từ `auditor` (17/12):
 
 ## Vướng mắc
 - Push GitHub: chờ người dùng đồng ý (server chưa có thông tin đăng nhập).
-- Slide trong `slides/`: hỏi người dùng có xoá không.
 - Mẫu báo cáo của Khoa: chưa có (cần trước 23/12).
 
 ## Kế hoạch
