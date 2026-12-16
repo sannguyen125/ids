@@ -1,0 +1,85 @@
+"""Cấu hình và hàm dùng chung cho toàn dự án.
+
+- Đường dẫn, seed, thông tin 3 bộ dữ liệu.
+- save_table / save_figure: lưu CSV/PNG kèm tệp .meta.json ghi commit git, seed,
+  script tạo ra, thời điểm. Nhờ vậy mỗi con số trong RESULTS.md truy được nguồn gốc.
+"""
+from __future__ import annotations
+
+import json
+import os
+import random
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_RAW = ROOT / "data" / "raw"
+DATA_PROC = ROOT / "data" / "processed"
+TABLES = ROOT / "results" / "tables"
+FIGURES = ROOT / "results" / "figures"
+
+SEED = 42  # seed duy nhất của cả dự án
+
+# Thông tin 3 bộ dữ liệu. expected_* lấy từ lần kiểm tra ngày 16/12 (khớp bài báo gốc)
+DATASETS = {
+    "unsw": dict(name="NF-UNSW-NB15-v2", file="unsw/NF-UNSW-NB15-v2.csv",
+                 expected_rows=2_390_275, expected_attacks=95_053),
+    "cic2018": dict(name="NF-CSE-CIC-IDS2018-v2", file="cic2018/NF-CSE-CIC-IDS2018-v2.csv",
+                    expected_rows=18_893_708, expected_attacks=2_258_141),
+    "toniot": dict(name="NF-ToN-IoT-v2", file="toniot/NF-ToN-IoT-v2.csv",
+                   expected_rows=16_940_496, expected_attacks=10_841_027),
+}
+LABEL, ATTACK = "Label", "Attack"
+
+
+def set_seed(seed: int = SEED) -> None:
+    """Cố định mọi nguồn ngẫu nhiên (Python, NumPy, PyTorch nếu có)."""
+    random.seed(seed)
+    np.random.seed(seed)
+    os.environ["PYTHONHASHSEED"] = str(seed)
+    try:
+        import torch
+        torch.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+    except ImportError:
+        pass
+
+
+def git_info() -> dict:
+    """Commit hiện tại và việc cây làm việc có thay đổi chưa commit hay không."""
+    def run(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    # dirty = code (src/, scripts/) có thay đổi hoặc tệp mới chưa commit → kết quả
+    # không tái tạo được đúng từ commit ghi lại; cần commit rồi chạy lại.
+    return {"commit": run("rev-parse", "--short", "HEAD") or "chưa-commit",
+            "dirty": bool(run("status", "--porcelain", "--", "src", "scripts"))}
+
+
+def _write_meta(path: Path, extra: dict | None) -> None:
+    meta = {"file": str(path.relative_to(ROOT)),
+            "script": str(Path(sys.argv[0]).resolve().relative_to(ROOT)) if sys.argv[0] else "?",
+            "args": sys.argv[1:], "seed": SEED,
+            "created": datetime.now().isoformat(timespec="seconds"), **git_info(), **(extra or {})}
+    path.with_suffix(path.suffix + ".meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
+
+
+def save_table(df, name: str, extra: dict | None = None, float_format: str = "%.6g") -> Path:
+    """Lưu bảng vào results/tables/<name>.csv kèm <name>.csv.meta.json."""
+    TABLES.mkdir(parents=True, exist_ok=True)
+    path = TABLES / f"{name}.csv"
+    df.to_csv(path, index=False, float_format=float_format)
+    _write_meta(path, extra)
+    return path
+
+
+def save_figure(fig, name: str, extra: dict | None = None, dpi: int = 200) -> Path:
+    """Lưu hình vào results/figures/<name>.png (dpi 200 đủ nét khi in)."""
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    path = FIGURES / f"{name}.png"
+    fig.savefig(path, dpi=dpi, bbox_inches="tight")
+    _write_meta(path, extra)
+    return path
