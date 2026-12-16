@@ -14,7 +14,7 @@ _Cập nhật 17/12/2026, 02:00_
 - Chuyển mạng: macro-F1 0.93–0.96 → 0.26–0.45. RF/XGB recall ≈ 0 ở mạng khác; LR/SVM ≈ 0.45.
 - 45–89% test trùng train → điểm trong mạng bị thổi phồng 0.04–0.08.
 - SHAP: UNSW dựa vào MIN_TTL (đường tắt). Nhãn mâu thuẫn CIC18/ToN chỉ giải thích 8% lỗi.
-- Cải thiện 1–4 giúp ít, không đều; tốt nhất LR + `ks_select` (0.388 → 0.430).
+- Cải thiện 1–4 giúp ít, không đều (so sánh thăm dò; thay đổi lớn nhất LR + `ks_select` 0.388 → 0.430).
 
 ## Đang làm
 - tmux `improve`: đang chạy lại `03_baseline` để kiểm tra tái lập (so SHA1 với lần 1, lưu ở scratchpad).

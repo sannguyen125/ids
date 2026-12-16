@@ -80,7 +80,7 @@ Tỉ lệ tấn công rất khác nhau (≈4% / 12% / 64%) → có lệch nhãn.
 
 Ngưỡng chính (recall ≥ 0.90 trên val nguồn). Trung bình: trong mạng 3 cặp, chéo mạng 6 cặp, train 2 → test 1 3 cặp.
 Cột: `in` trong mạng, `in_unseen` phần test chưa thấy ở train, `cross` chéo mạng 1 → 1, `loo` train 2 → test 1;
-`_f1` = macro-F1, `drop_f1` = in − cross. CI bootstrap 95% (B=2000) cho từng cặp: [`baseline_metrics.csv`](results/tables/baseline_metrics.csv).
+`_f1` = macro-F1, `drop_f1` = in − cross. CI bootstrap 95% (B=2000) cho từng cặp (CI precision không dùng khi TP rất ít): [`baseline_metrics.csv`](results/tables/baseline_metrics.csv).
 
 <!-- table: results/tables/baseline_summary.csv dec=3 -->
 *Nguồn: [`results/tables/baseline_summary.csv`](results/tables/baseline_summary.csv) · script `src/03b_baseline_report.py` · commit `1aad1bf`*
@@ -95,19 +95,19 @@ Cột: `in` trong mạng, `in_unseen` phần test chưa thấy ở train, `cross
 | NB | 0.680 | 0.906 | 0.712 | 0.882 | 0.263 | 0.742 | 0.363 | 0.553 | 0.417 |
 <!-- /table -->
 
-- Mọi mô hình giảm mạnh khi chuyển mạng: macro-F1 0.93–0.96 → 0.26–0.45 ([ma trận](results/figures/baseline_matrix.png)).
+- Mọi mô hình giảm mạnh khi chuyển mạng: macro-F1 trung bình 0.93–0.96 → 0.38–0.45 (NB: 0.68 → 0.26) ([ma trận](results/figures/baseline_matrix.png)).
 - **Mô hình mạnh nhất trong mạng (RF, XGB) gần như không bắt được tấn công ở mạng khác** (recall 0.00–0.03):
-  ngưỡng chọn trên val nguồn rất cao (≈ 0.9–0.999), điểm ở mạng đích không vượt được. LR/SVM giữ recall ≈ 0.45.
+  ngưỡng chọn trên val nguồn rất cao (0.86–0.9998), điểm ở mạng đích không vượt được. LR/SVM giữ recall ≈ 0.45.
 - macro-F1 ≈ 0.49 khi test UNSW = đoán tất cả là bình thường (UNSW chỉ 4% tấn công).
-- Train 2 mạng không giúp mô hình cây; chỉ KNN và LR/SVM/NB (khi test ToN) cải thiện.
+- Train 2 mạng không giúp mô hình cây; cải thiện không đều ở các mô hình khác (vd LR/SVM/NB khi test ToN).
 - Phần test chưa thấy ở train: macro-F1 trong mạng giảm 0.04–0.08 (trừ NB) → điểm trong mạng có bị thổi phồng do dòng trùng, nhưng mức giảm chính vẫn do chuyển mạng.
 
 ## 5. Phân tích lỗi
 
 - Theo nhóm tấn công ([hình](results/figures/errors_by_group.png), XGB): khi chuyển mạng, gần như mọi nhóm, kể cả nhóm
   có ở cả hai mạng (DoS, DDoS, Web, Backdoor/Bot), đều bị bỏ sót. Ngoại lệ: ToN → CIC18 bắt được 44% DoS.
-- Ma trận nhầm lẫn: [`errors_confusion.csv`](results/tables/errors_confusion.csv). Lỗi chủ yếu là **bỏ sót tấn công** (FN),
-  báo nhầm (FP) thấp.
+- Ma trận nhầm lẫn: [`errors_confusion.csv`](results/tables/errors_confusion.csv). Với RF/XGB lỗi chủ yếu là **bỏ sót tấn công**
+  (FN); LR/SVM/NB, nhất là khi train ToN, lại **báo nhầm** nhiều (FP).
 - Lỗi do nhãn mâu thuẫn giữa hai bộ (dòng giống hệt train nguồn nhưng khác nhãn), XGB:
 
 <!-- table: results/tables/errors_conflict.csv pct=share_of_errors dec=3 -->
@@ -124,7 +124,7 @@ Cột: `in` trong mạng, `in_unseen` phần test chưa thấy ở train, `cross
 <!-- /table -->
 
   → Mâu thuẫn nhãn chỉ giải thích 8% lỗi CIC18 → ToN; phần lớn lỗi do lệch phân phối đặc trưng.
-- SHAP ([hình](results/figures/errors_shap.png)): XGB train UNSW dựa gần như hoàn toàn vào **MIN_TTL** (đường tắt:
+- SHAP ([hình](results/figures/errors_shap.png)): XGB train UNSW dựa chủ yếu vào **MIN_TTL** (54% tổng |SHAP|) (đường tắt:
   TTL phụ thuộc hệ điều hành và số chặng mạng, không phải hành vi tấn công); CIC18 dựa vào DURATION_IN, MAX_TTL, port;
   ToN dựa vào SRC_TO_DST_SECOND_BYTES, L7_PROTO, port. Các đặc trưng này lại lệch mạnh giữa mạng (mục 3).
 
@@ -148,7 +148,8 @@ Từng cặp kèm CI 95%: [`improve_metrics.csv`](results/tables/improve_metrics
 | all | 0.385 | 0.374 | 0.419 | 0.591 | 0.105 | 0.050 | 0.326 | 0.258 | 0.278 |
 <!-- /table -->
 
-- Các cách đơn giản **chỉ cải thiện ít và không đều**. Rõ nhất: LR + `ks_select` (macro-F1 0.388 → 0.430,
+- Các cách đơn giản **chỉ cải thiện ít và không đều**. Đây là so sánh thăm dò trên test đích, không dùng để chọn cấu hình.
+  Thay đổi lớn nhất: LR + `ks_select` (macro-F1 0.388 → 0.430,
   recall 0.45 → 0.55), tăng mạnh ở UNSW → CIC18 (0.53 → 0.66) và UNSW → ToN (0.35 → 0.47), nhưng giảm ở ToN → CIC18.
 - RF/XGB vẫn gần như không bắt được tấn công ở mạng khác dù bỏ đường tắt: vấn đề không chỉ ở vài đặc trưng.
 - `per_net_scale` làm giảm recall (LR 0.45 → 0.23). Giả thuyết: trung bình mỗi mạng bị chi phối bởi tỉ lệ tấn công rất khác nhau (4% / 13% / 64%), nên trừ trung bình theo mạng làm lệch cả lớp tấn công.

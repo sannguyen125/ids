@@ -21,3 +21,10 @@ Mỗi mục: quyết định — lý do · đã loại.
   (một vector chiếm 18% ToN → lệch tỉ lệ tập).
 - **D11. Gộp tên tấn công về 12 nhóm chung** (`ATTACK_GROUP` trong `src/common.py`, 17/12) — để so recall theo nhóm
   khi chuyển mạng. CIC "Brute Force -Web/-XSS", "SQL Injection" → Web (CIC xếp là Web attack).
+- **D12. Mô hình cơ sở dùng 41 đặc trưng (bỏ IP, giữ port/TTL)** (17/12) — đo đúng thực trạng "dùng hết đặc trưng";
+  bỏ port/TTL là cải thiện 1 để so trước/sau · bỏ ngay từ đầu (mất mốc so sánh).
+- **D13. Chọn siêu tham số theo PR-AUC trên val nguồn, lưới nhỏ (2–3 giá trị/mô hình)** (17/12) — PR-AUC không phụ thuộc
+  ngưỡng, hợp dữ liệu lệch lớp; lưới nhỏ vì thời gian · tìm kiếm lớn, CV trên train (chậm, ít lợi).
+- **D14. Bước 5 giữ siêu tham số của mô hình cơ sở, chỉ chọn lại ngưỡng** (17/12) — tách riêng tác động của từng thay đổi.
+- **D15. Danh sách `NET_DEP` (port, TTL, DNS_QUERY_ID, cửa sổ TCP) và ngưỡng KS 0.5 chốt trước khi xem kết quả chéo mạng**
+  (commit 14eee40) — theo hiểu biết miền, không nhìn test đích. Bảng mục 6 là so sánh thăm dò, không dùng để chọn cấu hình.

@@ -88,9 +88,6 @@ def git_info() -> dict:
             "dirty": bool(run("status", "--porcelain", "--", "src", "scripts"))}
 
 
-_GIT_AT_START = None  # trạng thái git lúc script bắt đầu chạy (code thật sự đã chạy), lấy ở lần lưu đầu tiên
-
-
 def _write_meta(path: Path, extra: dict | None) -> None:
     meta = {"file": str(path.relative_to(ROOT)),
             "script": str(Path(sys.argv[0]).resolve().relative_to(ROOT)) if sys.argv[0] else "?",
