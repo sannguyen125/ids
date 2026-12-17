@@ -18,6 +18,8 @@ _Cập nhật 17/12/2026, 15:00 (phiên 2)_
   - RF lệch ≤ 0.0007 (bản cũ chưa làm tròn). `errors_confusion` lệch 1 dòng ở 2 ô (bảng cũ dùng ngưỡng 6 chữ số).
     LR+IW/LR+CORAL lệch ≤ 0.003 (bản cũ chạy khi LR còn bị làm tròn). XGB+CORAL wins 2 → 1 (cặp CIC18 → UNSW
     chênh 1.6e-7 là nhiễu làm tròn, nay = 0). Kết luận không đổi.
+  - Chạy `03_baseline` lần 2 cùng seed: SHA1 `baseline_metrics`, `baseline_by_group`, 12 tệp scores giống hệt
+    (RF đã tái lập); `baseline_hparams` chỉ khác `fit_seconds`.
   - README.md cho bạn cùng nhóm.
 
 ## Phát hiện chính
@@ -28,7 +30,7 @@ _Cập nhật 17/12/2026, 15:00 (phiên 2)_
   (AUC phân loại miền 0.94–1.00); DANN không làm đặc trưng bất biến miền (0.988 so với 0.994).
 
 ## Đang làm
-- Chạy lại `03_baseline` lần 2 cùng seed để xác nhận RF đã tái lập (so SHA1).
+- Không có lần chạy nào.
 
 ## Tiếp theo (18–21/12)
 1. (Tuỳ thời gian) Thêm: dùng một ít nhãn đích (few-shot) để cho thấy chi phí cần thiết; LightGBM.
