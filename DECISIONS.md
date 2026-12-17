@@ -31,3 +31,6 @@ Mỗi mục: quyết định — lý do · đã loại.
 - **D16. Thích nghi miền với siêu tham số cố định** (17/12) — IW: LR phân loại miền trên 200k+200k dòng, chặn trọng số ≤ 100;
   CORAL ε = 1 (như bài gốc); MLP/DANN 256-128, Adam 1e-3, 5 epoch, λ tăng 0 → 1. Không có nhãn đích nên không chỉnh được
   theo đích · chỉnh trên val nguồn (không phản ánh đích).
+- **D17. Chỉ làm tròn điểm của RF (9 chữ số)** (17/12) — RF cộng cây song song nên lệch ở chữ số 16 khi chạy lại;
+  NB/LR tất định, làm tròn sẽ làm xác suất sát 1 dính nhau (mất thứ hạng, PR-AUC val NB −0.065) · làm tròn mọi mô hình;
+  RF `n_jobs=1` (chậm).

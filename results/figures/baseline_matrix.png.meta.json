@@ -3,7 +3,7 @@
   "script": "src/03b_baseline_report.py",
   "args": [],
   "seed": 42,
-  "created": "2026-12-17T01:18:43",
-  "commit": "1aad1bf",
+  "created": "2026-12-17T14:02:02",
+  "commit": "fd8e675",
   "dirty": false
 }

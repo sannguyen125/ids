@@ -20,7 +20,7 @@ Tỉ lệ tấn công rất khác nhau (≈4% / 12% / 64%) → có lệch nhãn.
 ## 2. Lấy mẫu và chia tập
 
 <!-- table: results/tables/split_summary.csv cols=dataset,split,rows,attack_rate,n_attack_types,seen_in_train pct=attack_rate,seen_in_train -->
-*Nguồn: [`results/tables/split_summary.csv`](results/tables/split_summary.csv) · script `src/01_prepare.py` · commit `436f143`*
+*Nguồn: [`results/tables/split_summary.csv`](results/tables/split_summary.csv) · script `src/01_prepare.py` · commit `fd8e675`*
 
 | dataset | split | rows | attack_rate | n_attack_types | seen_in_train |
 |---|---|---|---|---|---|
@@ -44,7 +44,7 @@ Tỉ lệ tấn công rất khác nhau (≈4% / 12% / 64%) → có lệch nhãn.
 ## 3. Độ lệch phân phối giữa các mạng
 
 <!-- table: results/tables/shift_ks_summary.csv cols=pair,mean_D_all,mean_D_benign,n_D_over_05,max_D_all dec=3 -->
-*Nguồn: [`results/tables/shift_ks_summary.csv`](results/tables/shift_ks_summary.csv) · script `src/02_shift.py` · commit `436f143`*
+*Nguồn: [`results/tables/shift_ks_summary.csv`](results/tables/shift_ks_summary.csv) · script `src/02_shift.py` · commit `fd8e675`*
 
 | pair | mean_D_all | mean_D_benign | n_D_over_05 | max_D_all |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ Tỉ lệ tấn công rất khác nhau (≈4% / 12% / 64%) → có lệch nhãn.
 <!-- /table -->
 
 <!-- table: results/tables/shift_overlap.csv dec=4 pct=seen_in_source_train,label_conflict_among_seen -->
-*Nguồn: [`results/tables/shift_overlap.csv`](results/tables/shift_overlap.csv) · script `src/02_shift.py` · commit `436f143`*
+*Nguồn: [`results/tables/shift_overlap.csv`](results/tables/shift_overlap.csv) · script `src/02_shift.py` · commit `fd8e675`*
 
 | source | target | seen_in_source_train | label_conflict_among_seen |
 |---|---|---|---|
@@ -83,7 +83,7 @@ Cột: `in` trong mạng, `in_unseen` phần test chưa thấy ở train, `cross
 `_f1` = macro-F1, `drop_f1` = in − cross. CI bootstrap 95% (B=2000) cho từng cặp (CI precision không dùng khi TP rất ít): [`baseline_metrics.csv`](results/tables/baseline_metrics.csv).
 
 <!-- table: results/tables/baseline_summary.csv dec=3 -->
-*Nguồn: [`results/tables/baseline_summary.csv`](results/tables/baseline_summary.csv) · script `src/03b_baseline_report.py` · commit `1aad1bf`*
+*Nguồn: [`results/tables/baseline_summary.csv`](results/tables/baseline_summary.csv) · script `src/03b_baseline_report.py` · commit `fd8e675`*
 
 | model | in_f1 | in_recall | in_unseen_f1 | in_unseen_recall | cross_f1 | cross_recall | loo_f1 | loo_recall | drop_f1 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -111,7 +111,7 @@ Cột: `in` trong mạng, `in_unseen` phần test chưa thấy ở train, `cross
 - Lỗi do nhãn mâu thuẫn giữa hai bộ (dòng giống hệt train nguồn nhưng khác nhãn), XGB:
 
 <!-- table: results/tables/errors_conflict.csv pct=share_of_errors dec=3 -->
-*Nguồn: [`results/tables/errors_conflict.csv`](results/tables/errors_conflict.csv) · script `src/04_errors.py` · commit `14eee40`*
+*Nguồn: [`results/tables/errors_conflict.csv`](results/tables/errors_conflict.csv) · script `src/04_errors.py` · commit `fd8e675`*
 
 | train | target | errors | conflict_rows | errors_from_conflict | share_of_errors |
 |---|---|---|---|---|---|
@@ -136,7 +136,7 @@ Trung bình 6 cặp mạng, ngưỡng chính. Siêu tham số giữ như mô hì
 Từng cặp kèm CI 95%: [`improve_metrics.csv`](results/tables/improve_metrics.csv).
 
 <!-- table: results/tables/improve_summary.csv dec=3 -->
-*Nguồn: [`results/tables/improve_summary.csv`](results/tables/improve_summary.csv) · script `src/05b_improve_report.py` · commit `07a61b0`*
+*Nguồn: [`results/tables/improve_summary.csv`](results/tables/improve_summary.csv) · script `src/05b_improve_report.py` · commit `fd8e675`*
 
 | variant | LR_f1 | RF_f1 | XGB_f1 | LR_recall | RF_recall | XGB_recall | LR_pr_auc | RF_pr_auc | XGB_pr_auc |
 |---|---|---|---|---|---|---|---|---|---|
@@ -163,12 +163,12 @@ Chỉ dùng đặc trưng không nhãn từ train mạng đích; ngưỡng chọ
 Từng cặp kèm CI: [`adapt_metrics.csv`](results/tables/adapt_metrics.csv).
 
 <!-- table: results/tables/adapt_summary.csv dec=3 -->
-*Nguồn: [`results/tables/adapt_summary.csv`](results/tables/adapt_summary.csv) · script `src/06_adapt.py` · commit `7ae123b`*
+*Nguồn: [`results/tables/adapt_summary.csv`](results/tables/adapt_summary.csv) · script `src/06_adapt.py` · commit `fd8e675`*
 
 | method | macro_f1 | recall | precision | pr_auc | dom_auc |
 |---|---|---|---|---|---|
 | LR | 0.388 | 0.450 | 0.345 | 0.403 | — |
-| LR+IW | 0.401 | 0.602 | 0.306 | 0.335 | 0.980 |
+| LR+IW | 0.401 | 0.602 | 0.306 | 0.336 | 0.980 |
 | LR+CORAL | 0.422 | 0.410 | 0.370 | 0.374 | — |
 | XGB | 0.422 | 0.030 | 0.335 | 0.286 | — |
 | XGB+IW | 0.459 | 0.183 | 0.285 | 0.345 | 0.980 |
@@ -182,7 +182,7 @@ mốc (trên 6), `delta_min`/`delta_max` chênh nhỏ nhất/lớn nhất. **So 
 cấu hình.** [Hình](results/figures/overview.png).
 
 <!-- table: results/tables/overview.csv cols=method,kind,macro_f1,recall,precision,delta_f1,wins,delta_min,delta_max dec=3 -->
-*Nguồn: [`results/tables/overview.csv`](results/tables/overview.csv) · script `src/07_overview.py` · commit `7ae123b`*
+*Nguồn: [`results/tables/overview.csv`](results/tables/overview.csv) · script `src/07_overview.py` · commit `fd8e675`*
 
 | method | kind | macro_f1 | recall | precision | delta_f1 | wins | delta_min | delta_max |
 |---|---|---|---|---|---|---|---|---|
@@ -202,7 +202,7 @@ cấu hình.** [Hình](results/figures/overview.png).
 | LR+IW | thích nghi miền | 0.401 | 0.602 | 0.306 | 0.013 | 2 | -0.207 | 0.261 |
 | LR+CORAL | thích nghi miền | 0.422 | 0.410 | 0.370 | 0.034 | 3 | -0.098 | 0.204 |
 | XGB+IW | thích nghi miền | 0.459 | 0.183 | 0.285 | 0.036 | 3 | -0.067 | 0.193 |
-| XGB+CORAL | thích nghi miền | 0.407 | 0.007 | 0.219 | -0.015 | 2 | -0.078 | 0.000 |
+| XGB+CORAL | thích nghi miền | 0.407 | 0.007 | 0.219 | -0.015 | 1 | -0.078 | 0.000 |
 | MLP+DANN | thích nghi miền | 0.425 | 0.149 | 0.338 | 0.014 | 3 | -0.051 | 0.087 |
 <!-- /table -->
 

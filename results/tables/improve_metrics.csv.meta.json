@@ -3,8 +3,8 @@
   "script": "src/05_improve.py",
   "args": [],
   "seed": 42,
-  "created": "2026-12-17T01:40:30",
-  "commit": "0151c0c",
+  "created": "2026-12-17T14:25:09",
+  "commit": "fd8e675",
   "dirty": false,
   "B": 2000
 }

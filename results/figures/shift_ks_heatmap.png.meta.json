@@ -3,7 +3,7 @@
   "script": "src/02_shift.py",
   "args": [],
   "seed": 42,
-  "created": "2026-12-16T23:45:31",
-  "commit": "436f143",
+  "created": "2026-12-17T12:55:43",
+  "commit": "fd8e675",
   "dirty": false
 }
