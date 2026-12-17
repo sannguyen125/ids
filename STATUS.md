@@ -1,6 +1,6 @@
 # Tình trạng
 
-_Cập nhật 17/12/2026, 03:45_
+_Cập nhật 17/12/2026, 04:00 (cuối phiên 1)_
 
 ## Đã xong
 - 16/12: môi trường, dữ liệu (khớp SHA1), git, tệp quản lý, `.claude/`.
@@ -10,6 +10,7 @@ _Cập nhật 17/12/2026, 03:45_
   - `04_errors` (nhầm lẫn, theo nhóm tấn công, nhãn mâu thuẫn, SHAP).
   - `05_improve` (cải thiện 1–4) + `05b` (bảng trước/sau).
   - `06_adapt` (IW, CORAL, MLP, DANN) + `07_overview` (hình tổng hợp). RESULTS mục 7 + kết luận tạm thời.
+  - `auditor` đã kiểm tra bước 1–2, 3–5, 6: không rò nhãn/rò test; mọi điểm nêu ra đã sửa.
 
 ## Phát hiện chính
 - Chuyển mạng: macro-F1 0.93–0.96 → 0.38–0.45 (NB 0.26). RF/XGB recall ≈ 0 ở mạng khác; LR/SVM ≈ 0.45.
@@ -17,16 +18,21 @@ _Cập nhật 17/12/2026, 03:45_
 - SHAP: UNSW dựa vào MIN_TTL (đường tắt). Nhãn mâu thuẫn CIC18/ToN chỉ giải thích 8% lỗi.
 - Không cách nào (1–4, IW, CORAL, DANN) cải thiện ổn định: ≤ 4/6 cặp, trung bình ≤ +0.04. Hai mạng tách rời
   (AUC phân loại miền 0.94–1.00); DANN không làm đặc trưng bất biến miền (0.988 so với 0.994).
-- Cải thiện 1–4 giúp ít, không đều (so sánh thăm dò; thay đổi lớn nhất LR + `ks_select` 0.388 → 0.430).
 
 ## Đang làm
 - Không có lần chạy nào. Tái lập bước 3: giống hệt trừ RF (≤ 0.0007, do cộng song song) → đã sửa `score()`.
 
 ## Tiếp theo (18–21/12)
-1. `auditor` đã kiểm tra bước 6 (không rò nhãn; đã sửa diễn giải, thêm `dom_auc`, bảng `overview.csv`).
-2. Chạy lại toàn bộ 01 → 07 từ đầu (≈ 2,5 giờ), so với kết quả hiện tại (xác nhận bản sửa RF).
-3. README cho bạn cùng nhóm: quy trình, ý nghĩa từng bảng/hình, cách trình bày.
-4. (Tuỳ thời gian) Thêm: dùng một ít nhãn đích (few-shot) để cho thấy chi phí cần thiết; LightGBM.
+1. Chạy lại toàn bộ 01 → 07 từ đầu (≈ 2,5 giờ), so với kết quả hiện tại (xác nhận bản sửa RF).
+2. README cho bạn cùng nhóm: quy trình, ý nghĩa từng bảng/hình, cách trình bày.
+3. (Tuỳ thời gian) Thêm: dùng một ít nhãn đích (few-shot) để cho thấy chi phí cần thiết; LightGBM.
+
+## Ghi chú cho phiên mới
+- Thứ tự chạy lại: `01_prepare` → `02_shift` → `03_baseline` (tmux, ~65 phút) → `03b` → `04_errors` → `05_improve`
+  (tmux, ~25 phút) → `05b` → `06_adapt` (tmux, ~20 phút) → `07_overview` → `scripts/results_md.py --write`.
+- Bảng `baseline_*` hiện là lần chạy 1 (trước khi `score()` làm tròn); lần chạy lại toàn bộ sẽ thay chúng.
+- Trước khi so SHA1: lưu SHA1 các CSV hiện tại; parquet so theo nội dung, không theo SHA1 (auditor ghi nhận).
+- `data/processed/` (Parquet + `scores/`) đã có trên server, không trong git.
 
 ## Vướng mắc
 - Push GitHub: chờ người dùng đồng ý (server chưa có thông tin đăng nhập).
